@@ -21,7 +21,7 @@ const AuthCTA = ({ className = "" }) => {
   return (
     <Link to="/register">
       <Button className={`gap-2 ${className}`}>
-        Register <ArrowRight size={16} />
+        Start practicing <ArrowRight size={16} />
       </Button>
     </Link>
   );
@@ -60,11 +60,11 @@ export default function LandingPage() {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-gradient-to-b from-sky-50 to-white dark:from-slate-950 dark:to-slate-900">
+    <div className="pf-landing flex min-h-screen flex-col bg-gradient-to-b from-sky-50 to-white dark:from-slate-950 dark:to-slate-900">
       {/* Header */}
       <header className="sticky top-0 z-50 border-b border-slate-200/60 bg-white/80 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/80">
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-4">
-          <Link to="/" className="text-2xl font-black text-primary">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
+          <Link to="/" className="text-xl font-black tracking-tight text-primary sm:text-2xl">
             PrepFriend
           </Link>
 

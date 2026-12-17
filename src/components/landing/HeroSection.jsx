@@ -1,253 +1,40 @@
-import {
-  Bot,
-  ChartLine,
-  MessageCircle,
-  Sparkles,
-} from "lucide-react";
+import { useState } from 'react';
+import { ArrowRight, Bot, Briefcase, Languages, MessageCircle, ListChecks, Sparkles, RotateCcw, CheckCircle2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Button } from '../common/UI';
 
-import { Link } from "react-router-dom";
-
-import { TypingAnimation } from "../common/TypingAnimation";
-import { Button, Card } from "../common/UI";
-
-const HERO_PHRASES = [
-  "Prepare for Interviews with Confidence",
-  "Improve Your English with AI",
-  "Practice Daily Communication with AI",
-  "Practice with Your Own Questions",
+const modes = [
+  {name:'Interview', icon:Briefcase, question:'Tell me about yourself.', answers:['I am looking for a job.','I am a developer who enjoys solving problems.'], tip:'Introduce your skills, a relevant achievement and your career goal.'},
+  {name:'English', icon:Languages, question:'Which sentence sounds more natural?', answers:['I am agree with you.','I agree with you.'], tip:'Use “agree” as a verb without “am”.'},
+  {name:'Conversation', icon:MessageCircle, question:'How would you start a friendly conversation?', answers:['What do you want?','Hi! How has your day been?'], tip:'Open-ended questions help keep conversations flowing.'},
+  {name:'Custom practice', icon:ListChecks, question:'How would you explain a difficult project?', answers:['It was very difficult.','I would explain the challenge, action and result.'], tip:'Structure your response around a concrete example.'},
 ];
-
-export default function HeroSection({
-  serverReady,
-  AuthCTA,
-}) {
-  return (
-    <section className="mx-auto flex min-h-[calc(100vh-80px)] max-w-7xl items-center px-6 py-2">
-      <div className="grid w-full items-center gap-8 lg:grid-cols-[1fr_1fr]">
-
-        {/* Left Side */}
-        <div className="min-w-0">
-
-          {/* Platform Badge */}
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary">
-            <Sparkles size={14} />
-            AI-Powered Learning & Practice Platform
-          </div>
-
-          {/* Main Heading */}
-          <h1 className="text-3xl font-black leading-tight text-primary md:text-4xl lg:text-5xl">
-            PrepFriend
-          </h1>
-
-          {/* Main Description */}
-          <p className="mt-3 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300">
-            Prepare for interviews, improve your English, practice
-            daily communication with AI, and practice with your own
-            questions through realistic conversations and instant
-            feedback.
-          </p>
-
-          {/* Main Features */}
-          <div className="mt-4 flex flex-wrap gap-2 text-sm text-slate-700 dark:text-slate-200">
-            <span className="flex items-center gap-1">
-              ✓ Interview Preparation
-            </span>
-
-            <span className="flex items-center gap-1">
-              ✓ English Improvement
-            </span>
-
-            <span className="flex items-center gap-1">
-              ✓ Daily AI Communication
-            </span>
-
-            <span className="flex items-center gap-1">
-              ✓ Custom Question Practice
-            </span>
-          </div>
-
-          {/* Rotating Highlight */}
-          <div className="mt-4 flex flex-wrap gap-2">
-            <p className="flex items-center gap-1 text-sm font-medium text-primary">
-              <Sparkles size={14} />
-              <TypingAnimation phrases={HERO_PHRASES} />
-            </p>
-          </div>
-
-          {/* Buttons */}
-          <div className="mt-5 flex flex-wrap gap-3">
-            {serverReady ? (
-              <>
-                <AuthCTA />
-
-                <Link to="/login">
-                  <Button variant="secondary">
-                    Login
-                  </Button>
-                </Link>
-              </>
-            ) : (
-              <div className="rounded-lg bg-amber-100 px-3 py-2 dark:bg-amber-900/30">
-                <div className="mb-2 text-sm font-medium text-amber-700 dark:text-amber-400">
-                  Preparing AI services...
-                </div>
-
-                <div className="h-1.5 overflow-hidden rounded-full bg-amber-200 dark:bg-amber-900">
-                  <div className="h-full w-1/3 animate-pulse rounded-full bg-amber-600" />
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Status */}
-          <div className="mt-4">
-            <div
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium ${
-                serverReady
-                  ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-                  : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
-              }`}
-            >
-              <span className="h-2 w-2 rounded-full bg-current" />
-
-              {serverReady
-                ? "AI Services Online"
-                : "Backend Waking Up..."}
-            </div>
-          </div>
-        </div>
-
-        {/* Right Side */}
-        <div className="min-w-0">
-          <Card className="p-4">
-
-            {/* Preview Header */}
-            <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-sm font-semibold">
-                Sample Dashboard Preview
-              </h3>
-
-              <span className="rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-700 dark:bg-green-900/30 dark:text-green-400">
-                AI Practice
-              </span>
-            </div>
-
-            {/* Chat */}
-            <div className="space-y-2">
-              <div className="flex gap-2">
-                <div className="rounded-full bg-primary/10 p-2">
-                  <Bot
-                    size={16}
-                    className="text-primary"
-                  />
-                </div>
-
-                <div className="rounded-xl bg-slate-100 px-3 py-2 text-sm dark:bg-slate-800">
-                  Tell me about yourself.
-                </div>
-              </div>
-
-              <div className="flex justify-end">
-                <div className="rounded-xl bg-primary px-3 py-2 text-sm text-white">
-                  I am a software developer passionate about AI...
-                </div>
-              </div>
-            </div>
-
-            {/* Sample Stats */}
-            <div className="mt-4 grid grid-cols-2 gap-3">
-
-              <div className="rounded-xl bg-slate-100 p-3 dark:bg-slate-800">
-                <div className="text-xs text-slate-500">
-                  Practice Score
-                </div>
-
-                <div className="mt-1 text-xl font-bold">
-                  92%
-                </div>
-              </div>
-
-              <div className="rounded-xl bg-slate-100 p-3 dark:bg-slate-800">
-                <div className="text-xs text-slate-500">
-                  Sessions
-                </div>
-
-                <div className="mt-1 text-xl font-bold">
-                  124
-                </div>
-              </div>
-
-            </div>
-
-            {/* Weekly Progress */}
-            <div className="mt-4 rounded-xl bg-slate-100 p-3 dark:bg-slate-800">
-              <div className="mb-2 flex items-center gap-2">
-                <ChartLine
-                  size={16}
-                  className="text-primary"
-                />
-
-                <span className="text-sm font-medium">
-                  Weekly Progress
-                </span>
-              </div>
-
-              <div className="flex h-14 items-end gap-1">
-                {[35, 50, 40, 70, 80, 65, 95].map(
-                  (h, index) => (
-                    <div
-                      key={index}
-                      className="flex-1 rounded-t bg-primary"
-                      style={{
-                        height: `${h}%`,
-                      }}
-                    />
-                  )
-                )}
-              </div>
-            </div>
-
-            {/* Bottom Stats */}
-            <div className="mt-4 grid grid-cols-2 gap-3">
-
-              <div className="flex items-center gap-2 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-                <MessageCircle
-                  size={18}
-                  className="text-primary"
-                />
-
-                <div>
-                  <div className="text-xs text-slate-500">
-                    AI Conversations
-                  </div>
-
-                  <div className="font-bold">
-                    Practice
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-                <Sparkles
-                  size={18}
-                  className="text-primary"
-                />
-
-                <div>
-                  <div className="text-xs text-slate-500">
-                    Personalized
-                  </div>
-
-                  <div className="font-bold">
-                    Feedback
-                  </div>
-                </div>
-              </div>
-
-            </div>
-          </Card>
+export default function HeroSection({serverReady, AuthCTA}) {
+  const [mode,setMode]=useState(0);
+  const [answer,setAnswer]=useState(null);
+  const current=modes[mode];
+  return <section className="pf-hero mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-24">
+    <div className="grid items-center gap-12 lg:grid-cols-2">
+      <div>
+        <span className="pf-eyebrow"><Sparkles size={15}/> YOUR AI PRACTICE PARTNER</span>
+        <h1 className="pf-headline mt-6">Practice the interview <span>before the real one.</span></h1>
+        <p className="mt-6 max-w-lg text-lg leading-relaxed text-slate-600 dark:text-slate-300">Build confidence, improve your English and prepare for your next opportunity with realistic AI conversations and instant feedback.</p>
+        <div className="mt-7 grid grid-cols-2 gap-3">{modes.map(({name,icon:Icon},i)=><button type="button" key={name} aria-pressed={mode===i} onClick={()=>{setMode(i);setAnswer(null)}} className={'pf-mode '+(mode===i?'pf-mode-active':'')}><Icon size={19}/><span>{name}</span></button>)}</div>
+        <div className="mt-8 flex flex-wrap items-center gap-3">{serverReady?<><AuthCTA/><Link to="/login"><Button variant="secondary">Login <ArrowRight size={16} className="ml-2"/></Button></Link></>:<span role="status" className="text-sm text-slate-600 dark:text-slate-300">Preparing AI services… You can try the demo now.</span>}</div>
+        <p className="mt-4 flex items-center gap-2 text-xs text-slate-500"><span className={'h-2 w-2 rounded-full '+(serverReady?'bg-primary':'bg-amber-500')}/>{serverReady?'AI services online':'Backend waking up'} · Demo works without login</p>
+      </div>
+      <div className="pf-stage">
+        <div className="pf-orbit" aria-hidden="true"/>
+        <div className="pf-demo" onPointerMove={e=>{if(e.pointerType!=='mouse'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty('--rx',`${(0.5-(e.clientY-r.top)/r.height)*5}deg`);e.currentTarget.style.setProperty('--ry',`${((e.clientX-r.left)/r.width-0.5)*7}deg`)}} onPointerLeave={e=>{e.currentTarget.style.setProperty('--rx','0deg');e.currentTarget.style.setProperty('--ry','0deg')}}>
+          <div className="flex items-center justify-between gap-3"><span className="pf-demo-label"><span/> INTERACTIVE DEMO</span><button type="button" aria-label="Reset demo" onClick={()=>setAnswer(null)} className="pf-reset"><RotateCcw size={18}/></button></div>
+          <div className="pf-bot" aria-hidden="true"><Bot size={44} strokeWidth={1.5}/></div>
+          <div className="text-center"><p className="text-xs uppercase tracking-widest text-emerald-200">{current.name} practice</p><h2 className="mt-2 text-xl font-semibold">{current.question}</h2></div>
+          <p className="mt-5 text-xs text-white/70">Choose a sample response</p>
+          <div className="mt-2 grid gap-2">{current.answers.map((a,i)=><button type="button" key={a} aria-pressed={answer===i} onClick={()=>setAnswer(i)} className={'pf-answer '+(answer===i?'pf-answer-active':'')}>{a}<ArrowRight size={16} className="shrink-0"/></button>)}</div>
+          <div className="pf-feedback" aria-live="polite">{answer===null?<><Sparkles size={18}/><span>Try an answer to reveal a practice tip.</span></>:<><CheckCircle2 size={18}/><span><strong>{answer===1?'Nice choice! ':'Try a stronger response. '}</strong>{current.tip}</span></>}</div>
+          <p className="mt-3 text-xs text-white/60">Illustrative feedback · No AI request or data collection</p>
         </div>
       </div>
-    </section>
-  );
+    </div>
+  </section>;
 }
