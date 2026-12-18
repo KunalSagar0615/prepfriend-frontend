@@ -15,7 +15,7 @@ import prepFriendLogo from "../assets/prep-friend-logo.png";
 ========================================================= */
 
 export const AuthLayout = () => (
-  <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-100 to-white p-4 dark:from-slate-900 dark:to-slate-950">
+  <div className="pf-auth flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-100 to-white p-4 dark:from-slate-900 dark:to-slate-950">
     <div className="w-full max-w-lg">
       <Outlet />
     </div>
@@ -102,7 +102,7 @@ const UserFooter = () => {
 
 export const UserLayout = () => {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
+    <div className="pf-workspace flex min-h-screen flex-col bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
 
       <UserNavbar />
 

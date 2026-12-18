@@ -25,8 +25,18 @@ const DashboardActionCard = ({
     <button
       type="button"
       onClick={onClick}
+      onPointerMove={(event) => {
+        if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        event.currentTarget.style.setProperty("--card-x", `${(0.5 - (event.clientY - rect.top) / rect.height) * 5}deg`);
+        event.currentTarget.style.setProperty("--card-y", `${((event.clientX - rect.left) / rect.width - 0.5) * 6}deg`);
+      }}
+      onPointerLeave={(event) => {
+        event.currentTarget.style.removeProperty("--card-x");
+        event.currentTarget.style.removeProperty("--card-y");
+      }}
       className="
-        group relative w-full overflow-hidden rounded-2xl
+        pf-action group relative w-full overflow-hidden rounded-2xl
         border border-slate-200/80
         bg-white p-5 text-left
         shadow-sm
@@ -58,7 +68,7 @@ const DashboardActionCard = ({
         <div className="flex items-start justify-between">
           <div
             className="
-              flex h-11 w-11 items-center justify-center
+              pf-action-icon flex h-11 w-11 items-center justify-center
               rounded-xl bg-sky-50 text-sky-600
               transition-all duration-300
               group-hover:bg-sky-500
@@ -91,7 +101,7 @@ const DashboardActionCard = ({
         </div>
 
         {/* Content */}
-        <div className="mt-5">
+        <div className="mt-4">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">
             {title}
           </h2>
@@ -102,7 +112,7 @@ const DashboardActionCard = ({
         </div>
 
         {/* Stat */}
-        <div className="mt-5 flex items-center gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
+        <div className="pf-action-stat mt-auto flex items-center gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
           <StatIcon size={16} className="text-sky-500" />
 
           <span className="text-sm font-bold text-slate-800 dark:text-slate-100">
@@ -212,27 +222,30 @@ export const DashboardHero = ({
 
   return (
     <section>
-      {/* Welcome */}
-      <div className="mb-5 sm:mb-6">
-        <p className="mb-1 text-sm font-semibold text-sky-500">
-          Your Practice Space
-        </p>
-
-        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
-          {greeting},{" "}
-          <span className="bg-gradient-to-r from-sky-400 to-cyan-300 bg-clip-text text-transparent">
-            {userName}
-          </span>
-        </h1>
-
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400 sm:text-base">
-          Practice consistently, improve your communication, and track your
-          progress along the way.
-        </p>
+      <div className="pf-welcome">
+        <div className="pf-welcome-copy">
+          <p className="pf-welcome-kicker"><Sparkles size={15}/> YOUR PRACTICE SPACE</p>
+          <h1>{greeting}, <span>{userName}</span></h1>
+          <p>Build confidence one conversation at a time.</p>
+          <div className="pf-summary">
+            {[
+              { label: "Day streak", value: stats?.currentStreak, Icon: Flame },
+              { label: "Sessions", value: stats?.totalSessions, Icon: Waves },
+              { label: "Practice days", value: stats?.practiceDays, Icon: CalendarDays },
+            ].map(({ label, value, Icon }) => (
+              <div key={label}><Icon size={17}/><strong>{value ?? "…"}</strong><span>{label}</span></div>
+            ))}
+          </div>
+        </div>
+        <div className="pf-welcome-art" aria-hidden="true">
+          <div className="pf-art-ring"/><div className="pf-art-ring pf-art-ring-two"/>
+          <div className="pf-art-core"><MessageCircle size={48} strokeWidth={1.5}/></div>
+          <div className="pf-art-satellite pf-art-one"><Sparkles size={22}/></div>
+          <div className="pf-art-satellite pf-art-two"><GraduationCap size={24}/></div>
+        </div>
       </div>
-
-      {/* Main dashboard actions */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="pf-section-heading"><div><h2>Choose your practice</h2><p>Find the right way to improve today.</p></div><span>06 learning tools</span></div>
+      <div className="pf-action-grid grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {actions.map((action) => (
           <DashboardActionCard
             key={action.title}
