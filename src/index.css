@@ -121,3 +121,104 @@ button { transition: background-color .2s, color .2s, box-shadow .2s, border-col
   .pf-landing .pf-hero { box-sizing: border-box; width: 100%; min-height: calc(100vh - 64px); min-height: calc(100dvh - 64px); display: flex; align-items: center; padding-block: clamp(20px, 4vh, 40px); }
   .pf-landing .pf-hero > .grid { width: 100%; }
 }
+
+/* V5: Animated aurora — scoped to the six dashboard practice cards. */
+.pf-aurora-practice {
+  position: relative;
+  isolation: isolate;
+  margin-top: 24px;
+  padding: 16px;
+  border-radius: 24px;
+}
+.pf-aurora-practice .pf-section-heading {
+  margin: 0 0 14px;
+}
+.pf-aurora-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  background: #F6F5F0;
+  background: radial-gradient(ellipse at 50% 50%, #e7eee4, #F6F5F0 78%);
+}
+.pf-aurora-wave {
+  position: absolute;
+  width: 86%;
+  height: 44%;
+  border-radius: 48%;
+  filter: blur(30px);
+  pointer-events: none;
+  will-change: transform;
+}
+.pf-aurora-green {
+  top: 8%;
+  left: -29%;
+  background: linear-gradient(100deg, #2F6B4F, #82b69a);
+  opacity: .56;
+  animation: pf-aurora-east 11s ease-in-out infinite alternate;
+}
+.pf-aurora-clay {
+  bottom: 3%;
+  right: -28%;
+  background: linear-gradient(115deg, #f2bca8, #D97757);
+  opacity: .53;
+  animation: pf-aurora-west 14s ease-in-out infinite alternate;
+}
+.pf-aurora-mint {
+  top: 42%;
+  left: -8%;
+  background: linear-gradient(105deg, #b9ddc7, #2F6B4F);
+  opacity: .32;
+  animation: pf-aurora-east 17s ease-in-out -8s infinite alternate-reverse;
+}
+@keyframes pf-aurora-east {
+  from { transform: translate3d(-6%, -9%, 0) rotate(-16deg) scaleY(.88); }
+  to { transform: translate3d(72%, 14%, 0) rotate(13deg) scaleY(1.14); }
+}
+@keyframes pf-aurora-west {
+  from { transform: translate3d(8%, 12%, 0) rotate(15deg) scaleY(1.05); }
+  to { transform: translate3d(-74%, -18%, 0) rotate(-12deg) scaleY(.85); }
+}
+.pf-aurora-practice .pf-action {
+  background-color: rgba(255, 255, 255, .74);
+  border-color: rgba(255, 255, 255, .88);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.pf-aurora-practice .pf-action:hover,
+.pf-aurora-practice .pf-action:focus-visible {
+  background-color: rgba(255, 255, 255, .9);
+  border-color: #83b69b;
+}
+.pf-aurora-practice .pf-action p,
+.pf-aurora-practice .pf-action-stat > span:last-child {
+  color: #526358;
+}
+.dark .pf-aurora-bg {
+  background: radial-gradient(ellipse at center, #29392f, #1F2A24 90%);
+}
+.dark .pf-aurora-green { opacity: .64; }
+.dark .pf-aurora-clay { opacity: .34; }
+.dark .pf-aurora-mint { opacity: .26; }
+.dark .pf-aurora-practice .pf-action {
+  background-color: rgba(31, 42, 36, .82);
+  border-color: rgba(197, 204, 195, .24);
+}
+.dark .pf-aurora-practice .pf-action:hover,
+.dark .pf-aurora-practice .pf-action:focus-visible {
+  background-color: rgba(31, 42, 36, .95);
+  border-color: #82b69a;
+}
+.dark .pf-aurora-practice .pf-action p,
+.dark .pf-aurora-practice .pf-action-stat > span:last-child {
+  color: #c5ccc3;
+}
+@media (max-width: 639px) {
+  .pf-aurora-practice { padding: 10px; border-radius: 18px; }
+  .pf-aurora-wave { height: 28%; filter: blur(24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-aurora-wave { animation: none; will-change: auto; }
+}

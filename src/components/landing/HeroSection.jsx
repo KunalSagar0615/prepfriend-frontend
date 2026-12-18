@@ -16,102 +16,13 @@ export default function HeroSection({serverReady, AuthCTA}) {
   return <section className="pf-hero mx-auto max-w-7xl px-5 py-12 sm:px-8">
     <div className="grid items-center gap-12 lg:grid-cols-2">
       <div>
-  <span className="pf-eyebrow">
-    <Sparkles size={15} />
-    Practice the interview before the real one.
-  </span>
-
-  <h1 className="pf-headline mt-6">
-    AI Powered English &<span> Interview Preparation Platform</span>
-  </h1>
-
-  <p className="mt-6 max-w-lg text-lg leading-relaxed text-slate-600 dark:text-slate-300">
-    Build confidence, improve your English and prepare for your next
-    opportunity with realistic AI conversations and instant feedback.
-  </p>
-
-  <div className="mt-7 grid grid-cols-2 gap-3">
-    {modes.map(({ name, icon: Icon }, i) => (
-      <button
-        type="button"
-        key={name}
-        aria-pressed={mode === i}
-        onClick={() => {
-          setMode(i);
-          setAnswer(null);
-        }}
-        className={"pf-mode " + (mode === i ? "pf-mode-active" : "")}
-      >
-        <Icon size={19} />
-        <span>{name}</span>
-      </button>
-    ))}
-  </div>
-
-  <div className="mt-8 flex flex-wrap items-center gap-3">
-    {serverReady ? (
-      <>
-        <AuthCTA />
-        <Link to="/login">
-          <Button variant="secondary">
-            Login <ArrowRight size={16} className="ml-2" />
-          </Button>
-        </Link>
-      </>
-    ) : (
-      <>
-        <style>{`
-          @keyframes loadingMessage {
-            0%   { opacity: 0; transform: translateY(5px); }
-            3%   { opacity: 1; transform: translateY(0); }
-            30%  { opacity: 1; transform: translateY(0); }
-            33.333%, 100% {
-              opacity: 0;
-              transform: translateY(-5px);
-            }
-          }
-        `}</style>
-
-        <div
-          role="status"
-          className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-300"
-        >
-          <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-[#2F6B4F]/20 border-t-[#2F6B4F]" />
-
-          <div className="relative h-6 w-72">
-            {[
-              "Preparing AI services…",
-              "This may take a few more seconds…",
-              "Getting backend services ready…",
-            ].map((message, index) => (
-              <span
-                key={message}
-                className="absolute inset-0 flex items-center"
-                style={{
-                  opacity: 0,
-                  animation: "loadingMessage 15s infinite",
-                  animationDelay: `${index * 5}s`,
-                }}
-              >
-                {message}
-              </span>
-            ))}
-          </div>
-        </div>
-      </>
-    )}
-  </div>
-
-  <p className="mt-4 flex items-center gap-2 text-xs text-slate-500">
-    <span
-      className={
-        "h-2 w-2 rounded-full " +
-        (serverReady ? "bg-primary" : "bg-amber-500 animate-pulse")
-      }
-    />
-    {serverReady ? "AI services online" : "Backend waking up"}
-  </p>
-</div>
+        <span className="pf-eyebrow"><Sparkles size={15}/> YOUR AI PRACTICE PARTNER</span>
+        <h1 className="pf-headline mt-6">Practice the interview <span>before the real one.</span></h1>
+        <p className="mt-6 max-w-lg text-lg leading-relaxed text-slate-600 dark:text-slate-300">Build confidence, improve your English and prepare for your next opportunity with realistic AI conversations and instant feedback.</p>
+        <div className="mt-7 grid grid-cols-2 gap-3">{modes.map(({name,icon:Icon},i)=><button type="button" key={name} aria-pressed={mode===i} onClick={()=>{setMode(i);setAnswer(null)}} className={'pf-mode '+(mode===i?'pf-mode-active':'')}><Icon size={19}/><span>{name}</span></button>)}</div>
+        <div className="mt-8 flex flex-wrap items-center gap-3">{serverReady?<><AuthCTA/><Link to="/login"><Button variant="secondary">Login <ArrowRight size={16} className="ml-2"/></Button></Link></>:<span role="status" className="text-sm text-slate-600 dark:text-slate-300">Preparing AI services… You can try the demo now.</span>}</div>
+        <p className="mt-4 flex items-center gap-2 text-xs text-slate-500"><span className={'h-2 w-2 rounded-full '+(serverReady?'bg-primary':'bg-amber-500')}/>{serverReady?'AI services online':'Backend waking up'} · Demo works without login</p>
+      </div>
       <div className="pf-stage">
         <div className="pf-orbit" aria-hidden="true"/>
         <div className="pf-demo" onPointerMove={e=>{if(e.pointerType!=='mouse'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty('--rx',`${(0.5-(e.clientY-r.top)/r.height)*5}deg`);e.currentTarget.style.setProperty('--ry',`${((e.clientX-r.left)/r.width-0.5)*7}deg`)}} onPointerLeave={e=>{e.currentTarget.style.setProperty('--rx','0deg');e.currentTarget.style.setProperty('--ry','0deg')}}>

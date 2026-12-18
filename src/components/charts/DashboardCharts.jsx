@@ -244,14 +244,22 @@ export const DashboardHero = ({
           <div className="pf-art-satellite pf-art-two"><GraduationCap size={24}/></div>
         </div>
       </div>
-      <div className="pf-section-heading"><div><h2>Choose your practice</h2><p>Find the right way to improve today.</p></div><span>06 learning tools</span></div>
-      <div className="pf-action-grid grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {actions.map((action) => (
-          <DashboardActionCard
-            key={action.title}
-            {...action}
-          />
-        ))}
+      <div className="pf-aurora-practice">
+        <div className="pf-aurora-bg" aria-hidden="true">
+          <div className="pf-aurora-wave pf-aurora-green" />
+          <div className="pf-aurora-wave pf-aurora-clay" />
+          <div className="pf-aurora-wave pf-aurora-mint" />
+        </div>
+
+        <div className="pf-section-heading"><div><h2>Choose your practice</h2><p>Find the right way to improve today.</p></div><span>06 learning tools</span></div>
+        <div className="pf-action-grid grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {actions.map((action) => (
+            <DashboardActionCard
+              key={action.title}
+              {...action}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );
