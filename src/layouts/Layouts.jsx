@@ -1,91 +1,105 @@
-import {
-  BarChart3,
-  Settings,
-  Shield,
-  Users,
-  Waves,
-} from "lucide-react";
-import { Link, Outlet, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
-import { SidebarLink } from "../components/common/UI";
+import { ArrowLeft, Settings, Users } from "lucide-react";
+import { Link, Outlet } from "react-router-dom";
+import { ThemeToggle } from "../components/common/UI";
 import prepFriendLogo from "../assets/prep-friend-logo.png";
 
 /* =========================================================
    AUTH LAYOUT
-========================================================= */
+   ========================================================= */
 
 export const AuthLayout = () => (
-  <div className="pf-auth flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-100 to-white p-4 dark:from-slate-900 dark:to-slate-950">
-    <div className="w-full max-w-lg">
-      <Outlet />
+  <div className="pf-auth flex min-h-screen flex-col px-4 py-6 sm:px-6 sm:py-8">
+    <div className="mx-auto flex w-full max-w-5xl items-center justify-between">
+      <Link
+        to="/"
+        className="group inline-flex items-center gap-2.5 text-sm font-semibold text-slate-700 hover:text-primary dark:text-slate-300 dark:hover:text-sky-300"
+      >
+        <ArrowLeft
+          size={16}
+          className="transition-transform group-hover:-translate-x-0.5"
+        />
+        <img
+          src={prepFriendLogo}
+          alt="PrepFriend"
+          className="h-7 w-7 rounded-md object-cover shadow-sm"
+        />
+        <span className="font-display text-base font-extrabold tracking-tight text-primary dark:text-sky-300">
+          PrepFriend
+        </span>
+      </Link>
+      <ThemeToggle />
+    </div>
+
+    <div className="flex flex-1 items-center justify-center py-6">
+      <div className="w-full max-w-2xl">
+        <Outlet />
+      </div>
     </div>
   </div>
 );
 
 /* =========================================================
    USER NAVBAR
-========================================================= */
+   ========================================================= */
 
 const UserNavbar = () => {
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/90 backdrop-blur-xl dark:border-slate-800/70 dark:bg-slate-950/90">
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-
+    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-[#F6F5F0]/90 backdrop-blur-xl dark:border-slate-800/80 dark:bg-[#101814]/90">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         {/* Logo */}
-        <Link
-          to="/dashboard"
-          className="group flex items-center gap-3"
-        >
+        <Link to="/dashboard" className="group flex min-w-0 items-center gap-2.5 sm:gap-3">
           <img
             src={prepFriendLogo}
             alt="PrepFriend"
-            className="h-10 w-10 rounded-md object-cover shadow-sm transition duration-200 group-hover:scale-105"
+            className="h-9 w-9 shrink-0 rounded-lg object-cover shadow-sm transition duration-200 group-hover:scale-105 sm:h-10 sm:w-10"
           />
 
-          <div className="leading-tight">
-            <p className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
+          <div className="min-w-0 leading-tight">
+            <p className="font-display truncate text-base font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-lg">
               PrepFriend
             </p>
 
-            <p className="hidden text-[11px] font-medium text-slate-500 sm:block dark:text-slate-400">
+            <p className="hidden truncate text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:block">
               Your AI Friend for Better Conversations & Interview Preparation
             </p>
           </div>
         </Link>
 
-        {/* Settings */}
-        <Link
-          to="/settings"
-          aria-label="Settings"
-          title="Settings"
-          className="group flex h-10 w-10 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-100 hover:text-sky-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-sky-400"
-        >
-          <Settings
-            size={20}
-            className="transition-transform duration-300 group-hover:rotate-45"
-          />
-        </Link>
+        {/* Right Actions */}
+        <div className="flex shrink-0 items-center gap-2">
+          <ThemeToggle />
+          <Link
+            to="/settings"
+            aria-label="Settings"
+            title="Settings"
+            className="group flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/80 bg-white/80 text-slate-600 shadow-sm transition hover:border-slate-300 hover:bg-slate-100 hover:text-primary dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-sky-300 sm:h-10 sm:w-10"
+          >
+            <Settings
+              size={18}
+              className="transition-transform duration-300 group-hover:rotate-45"
+            />
+          </Link>
+        </div>
       </div>
-    </header >
+    </header>
   );
 };
 
 /* =========================================================
    USER FOOTER
-========================================================= */
+   ========================================================= */
 
 const UserFooter = () => {
   return (
     <footer className="mt-auto border-t border-slate-200/70 dark:border-slate-800/70">
       <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 sm:flex-row sm:px-6 lg:px-8">
-
         <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
           <img
             src={prepFriendLogo}
             alt="PrepFriend"
             className="h-6 w-6 rounded-sm object-cover"
           />
-          <span>PrepFriend</span>
+          <span className="font-display">PrepFriend</span>
         </div>
 
         <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
@@ -98,12 +112,11 @@ const UserFooter = () => {
 
 /* =========================================================
    USER LAYOUT
-========================================================= */
+   ========================================================= */
 
 export const UserLayout = () => {
   return (
-    <div className="pf-workspace flex min-h-screen flex-col bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
-
+    <div className="pf-workspace flex min-h-screen flex-col text-slate-900 transition-colors dark:text-slate-100">
       <UserNavbar />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
@@ -116,8 +129,8 @@ export const UserLayout = () => {
 };
 
 /* =========================================================
-ADMIN NAVBAR
-========================================================= */
+   ADMIN NAVBAR
+   ========================================================= */
 
 const adminLinks = [
   {
@@ -129,14 +142,10 @@ const adminLinks = [
 
 const AdminNavbar = () => {
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/90 backdrop-blur-xl dark:border-slate-800/70 dark:bg-slate-950/90">
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-
+    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-[#F6F5F0]/90 backdrop-blur-xl dark:border-slate-800/80 dark:bg-[#101814]/90">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
         {/* Logo */}
-        <Link
-          to="/admin"
-          className="group flex items-center gap-3"
-        >
+        <Link to="/admin" className="group flex items-center gap-2.5 sm:gap-3">
           <img
             src={prepFriendLogo}
             alt="PrepFriend"
@@ -144,18 +153,18 @@ const AdminNavbar = () => {
           />
 
           <div className="leading-tight">
-            <p className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
+            <p className="font-display text-base font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-lg">
               PrepFriend
             </p>
 
-            <p className="hidden text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:block dark:text-slate-400">
+            <p className="hidden text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 sm:block">
               Admin Panel
             </p>
           </div>
         </Link>
 
         {/* Navigation */}
-        <nav className="ml-auto flex items-center gap-2">
+        <nav className="ml-auto flex items-center gap-1 sm:gap-2">
           {adminLinks.map((link) => {
             const Icon = link.icon;
 
@@ -163,14 +172,13 @@ const AdminNavbar = () => {
               <Link
                 key={link.to}
                 to={link.to}
-                className="group flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-sky-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-sky-400"
+                className="group flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-primary dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-sky-300 sm:px-4"
               >
                 <Icon
-                  size={18}
+                  size={17}
                   className="transition-transform duration-200 group-hover:scale-110"
                 />
-
-                {link.label}
+                <span>{link.label}</span>
               </Link>
             );
           })}
@@ -178,80 +186,63 @@ const AdminNavbar = () => {
 
         {/* Right Actions */}
         <div className="flex items-center gap-2">
-
-          {/* Settings */}
+          <ThemeToggle />
           <Link
             to="/admin/settings"
             aria-label="Admin Settings"
             title="Settings"
-            className="group flex h-10 w-10 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-100 hover:text-sky-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-sky-400"
+            className="group flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/80 bg-white/80 text-slate-600 shadow-sm transition hover:bg-slate-100 hover:text-primary dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-sky-300 sm:h-10 sm:w-10"
           >
             <Settings
-              size={20}
+              size={18}
               className="transition-transform duration-300 group-hover:rotate-45"
             />
           </Link>
-
         </div>
       </div>
-
     </header>
   );
 };
 
-
 /* =========================================================
-ADMIN FOOTER
-========================================================= */
+   ADMIN FOOTER
+   ========================================================= */
 
 const AdminFooter = () => {
   return (
-    <footer className="mt-auto border-t border-slate-200/70 bg-white dark:border-slate-800/70 dark:bg-slate-950">
+    <footer className="mt-auto border-t border-slate-200/70 bg-white/70 dark:border-slate-800/70 dark:bg-slate-950/70">
       <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-3 px-4 py-5 sm:flex-row sm:px-6 lg:px-8">
-
-        {/* Brand */}
         <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
           <img
             src={prepFriendLogo}
             alt="PrepFriend"
             className="h-6 w-6 rounded-sm object-cover"
           />
-
-          <span>
-            PrepFriend
-          </span>
+          <span className="font-display">PrepFriend</span>
         </div>
 
-        {/* Slogan */}
         <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
           Practice. Improve. Succeed.
         </p>
-
       </div>
     </footer>
   );
 };
 
-
 /* =========================================================
-ADMIN LAYOUT
-========================================================= */
+   ADMIN LAYOUT
+   ========================================================= */
 
 const AdminShell = () => {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950">
-
-      {/* Navbar */}
+    <div className="pf-workspace flex min-h-screen flex-col text-slate-900 dark:text-slate-100">
       <AdminNavbar />
 
-      {/* Main Content */}
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
         <Outlet />
       </main>
 
-      {/* Footer */}
       <AdminFooter />
-
     </div>
   );
 };

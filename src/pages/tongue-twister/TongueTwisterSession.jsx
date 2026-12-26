@@ -368,9 +368,12 @@ export const TongueTwisterSession = () => {
           timestamp;
       }
 
-      const delta =
+      const rawDelta =
         timestamp -
         lastTimestampRef.current;
+
+      const delta =
+        Math.min(100, Math.max(0, rawDelta));
 
       lastTimestampRef.current =
         timestamp;
@@ -525,15 +528,17 @@ export const TongueTwisterSession = () => {
 
       const SCROLL_SPEED = 22;
 
-      const startTime =
-        performance.now();
+      let startTime = null;
 
       const animateRepeat = (
         timestamp
       ) => {
+        if (startTime === null) {
+          startTime = timestamp;
+        }
+
         const elapsed =
-          timestamp -
-          startTime;
+          Math.max(0, timestamp - startTime);
 
         movementRef.current =
           Math.min(

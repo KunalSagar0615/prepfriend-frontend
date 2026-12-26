@@ -21,7 +21,7 @@ const faqs = [
   {
     question: "Can I use PrepFriend on mobile devices?",
     answer:
-      "Yes. PrepFriend is fully responsive and works on desktops, tablets, and smartphones.",
+      "Yes. PrepFriend is fully responsive and works smoothly on desktops, tablets, and smartphones.",
   },
   {
     question: "Does PrepFriend track my progress?",
@@ -34,55 +34,56 @@ export default function FAQSection() {
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
-    <section className="mx-auto max-w-5xl px-6 py-24">
+    <section className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-24">
       <div className="text-center">
-        <span className="rounded-full bg-primary/10 px-4 py-2 text-sm font-semibold text-primary">
-          FAQ
-        </span>
+        <span className="pf-section-kicker">FAQ</span>
 
-        <h2 className="mt-5 text-3xl font-black md:text-5xl">
+        <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl md:text-5xl">
           Frequently Asked Questions
         </h2>
 
-        <p className="mx-auto mt-5 max-w-3xl text-slate-600 dark:text-slate-300">
-          Everything you need to know about PrepFriend AI Friend.
+        <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
+          Everything you need to know about practicing with PrepFriend.
         </p>
       </div>
 
-      <div className="mt-16 space-y-4">
+      <div className="mt-12 space-y-3.5 sm:mt-14">
         {faqs.map((faq, index) => {
           const isOpen = openIndex === index;
 
           return (
-            <Card key={faq.question} className="overflow-hidden p-0">
+            <Card
+              key={faq.question}
+              className={`overflow-hidden p-0 transition-colors ${
+                isOpen
+                  ? "border-sky-300/90 dark:border-sky-800/80"
+                  : "hover:border-slate-300 dark:hover:border-slate-700"
+              }`}
+            >
               <button
-                onClick={() =>
-                  setOpenIndex(isOpen ? -1 : index)
-                }
-                className="flex w-full items-center justify-between p-5 text-left"
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => setOpenIndex(isOpen ? -1 : index)}
+                className="flex w-full items-center justify-between gap-4 p-5 text-left"
               >
-                <span className="font-semibold">
+                <span className="font-display text-sm font-bold text-slate-900 dark:text-white sm:text-base">
                   {faq.question}
                 </span>
 
                 <ChevronDown
-                  size={20}
-                  className={`transition-transform duration-300 ${
+                  size={19}
+                  className={`shrink-0 text-primary transition-transform duration-300 dark:text-sky-300 ${
                     isOpen ? "rotate-180" : ""
                   }`}
                 />
               </button>
 
-              <div
-                className={`overflow-hidden transition-all duration-300 ${
-                  isOpen
-                    ? "max-h-40 px-5 pb-5"
-                    : "max-h-0"
-                }`}
-              >
-                <p className="text-slate-600 dark:text-slate-300">
-                  {faq.answer}
-                </p>
+              <div className="pf-faq-content" data-open={isOpen ? "true" : "false"}>
+                <div className="pf-faq-inner">
+                  <p className="px-5 pb-5 text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-[15px]">
+                    {faq.answer}
+                  </p>
+                </div>
               </div>
             </Card>
           );

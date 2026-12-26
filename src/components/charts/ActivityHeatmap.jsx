@@ -117,7 +117,7 @@ export const ActivityHeatmap = ({ activityHeatmap = {} }) => {
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 shadow-card dark:border-slate-800 dark:bg-slate-900/95">
 
       {/* Header */}
       <div className="flex flex-col gap-4 border-b border-slate-100 px-4 py-4 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between sm:px-5">
@@ -126,11 +126,11 @@ export const ActivityHeatmap = ({ activityHeatmap = {} }) => {
         <div className="flex items-center gap-5">
 
           <div>
-            <p className="text-xl font-bold text-slate-900 dark:text-white">
+            <p className="font-display text-xl font-extrabold tabular-nums text-slate-900 dark:text-white">
               {monthStats}
             </p>
 
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Sessions
             </p>
           </div>
@@ -138,11 +138,11 @@ export const ActivityHeatmap = ({ activityHeatmap = {} }) => {
           <div className="h-8 w-px bg-slate-200 dark:bg-slate-700" />
 
           <div>
-            <p className="text-xl font-bold text-slate-900 dark:text-white">
+            <p className="font-display text-xl font-extrabold tabular-nums text-slate-900 dark:text-white">
               {activeDays}
             </p>
 
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Active Days
             </p>
           </div>
@@ -156,12 +156,12 @@ export const ActivityHeatmap = ({ activityHeatmap = {} }) => {
             type="button"
             onClick={goPreviousMonth}
             aria-label="Previous month"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-600 dark:border-slate-700 dark:text-slate-400 dark:hover:border-sky-800 dark:hover:bg-sky-950/40 dark:hover:text-sky-400"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-sky-300 hover:bg-sky-100/70 hover:text-primary dark:border-slate-700 dark:text-slate-400 dark:hover:border-sky-700 dark:hover:bg-sky-950/50 dark:hover:text-sky-300"
           >
             <ChevronLeft size={16} />
           </button>
 
-          <span className="min-w-[125px] text-center text-sm font-semibold text-slate-700 dark:text-slate-200">
+          <span className="min-w-[130px] text-center font-display text-sm font-bold text-slate-800 dark:text-slate-100">
             {monthLabel}
           </span>
 
@@ -170,7 +170,7 @@ export const ActivityHeatmap = ({ activityHeatmap = {} }) => {
             onClick={goNextMonth}
             disabled={monthOffset === 0}
             aria-label="Next month"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-600 disabled:cursor-not-allowed disabled:opacity-30 dark:border-slate-700 dark:text-slate-400 dark:hover:border-sky-800 dark:hover:bg-sky-950/40 dark:hover:text-sky-400"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-sky-300 hover:bg-sky-100/70 hover:text-primary disabled:cursor-not-allowed disabled:opacity-30 dark:border-slate-700 dark:text-slate-400 dark:hover:border-sky-700 dark:hover:bg-sky-950/50 dark:hover:text-sky-300"
           >
             <ChevronRight size={16} />
           </button>

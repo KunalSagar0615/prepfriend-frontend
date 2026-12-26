@@ -26,10 +26,16 @@ const DashboardActionCard = ({
       type="button"
       onClick={onClick}
       onPointerMove={(event) => {
-        if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (
+          event.pointerType !== "mouse" ||
+          window.matchMedia("(max-width: 1023px)").matches ||
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ) {
+          return;
+        }
         const rect = event.currentTarget.getBoundingClientRect();
-        event.currentTarget.style.setProperty("--card-x", `${(0.5 - (event.clientY - rect.top) / rect.height) * 5}deg`);
-        event.currentTarget.style.setProperty("--card-y", `${((event.clientX - rect.left) / rect.width - 0.5) * 6}deg`);
+        event.currentTarget.style.setProperty("--card-x", `${(0.5 - (event.clientY - rect.top) / rect.height) * 4}deg`);
+        event.currentTarget.style.setProperty("--card-y", `${((event.clientX - rect.left) / rect.width - 0.5) * 5}deg`);
       }}
       onPointerLeave={(event) => {
         event.currentTarget.style.removeProperty("--card-x");
@@ -41,12 +47,11 @@ const DashboardActionCard = ({
         bg-white p-5 text-left
         shadow-sm
         transition-all duration-300
-        hover:-translate-y-1
         hover:border-sky-300
         hover:shadow-lg hover:shadow-sky-500/10
         dark:border-slate-800
         dark:bg-slate-900
-        dark:hover:border-sky-800
+        dark:hover:border-sky-700
         sm:p-6
       "
     >
@@ -58,8 +63,8 @@ const DashboardActionCard = ({
           bg-sky-100/60 blur-2xl
           transition-all duration-300
           group-hover:bg-sky-200/80
-          dark:bg-sky-950/30
-          dark:group-hover:bg-sky-900/40
+          dark:bg-sky-950/35
+          dark:group-hover:bg-sky-900/45
         "
       />
 
@@ -71,15 +76,11 @@ const DashboardActionCard = ({
               pf-action-icon flex h-11 w-11 items-center justify-center
               rounded-xl bg-sky-50 text-sky-600
               transition-all duration-300
-              group-hover:bg-sky-500
-              group-hover:text-white
               dark:bg-sky-950/50
               dark:text-sky-400
-              dark:group-hover:bg-sky-500
-              dark:group-hover:text-white
             "
           >
-            <Icon size={22} strokeWidth={2} />
+            <Icon size={21} strokeWidth={2} />
           </div>
 
           <div
@@ -90,7 +91,7 @@ const DashboardActionCard = ({
               group-hover:bg-sky-50
               group-hover:text-sky-600
               dark:group-hover:bg-sky-950/50
-              dark:group-hover:text-sky-400
+              dark:group-hover:text-sky-300
             "
           >
             <ArrowUpRight
@@ -102,7 +103,7 @@ const DashboardActionCard = ({
 
         {/* Content */}
         <div className="mt-4">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+          <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
             {title}
           </h2>
 
@@ -112,10 +113,10 @@ const DashboardActionCard = ({
         </div>
 
         {/* Stat */}
-        <div className="pf-action-stat mt-auto flex items-center gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
-          <StatIcon size={16} className="text-sky-500" />
+        <div className="pf-action-stat mt-auto flex items-center gap-2 border-t border-slate-200/60 pt-4 dark:border-slate-700/60">
+          <StatIcon size={16} className="text-primary dark:text-sky-300" />
 
-          <span className="text-sm font-bold text-slate-800 dark:text-slate-100">
+          <span className="text-sm font-bold tabular-nums text-slate-900 dark:text-slate-100">
             {stat}
           </span>
 

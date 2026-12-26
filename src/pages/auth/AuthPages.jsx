@@ -80,13 +80,16 @@ export const LoginPage = () => {
     );
   }
   return (
-    <Card>
-      <h2 className="text-2xl font-bold">
+    <Card className="p-6 sm:p-8">
+      <h2 className="font-display text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
         Welcome Back
       </h2>
+      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        Sign in to continue your speaking practice.
+      </p>
 
       <form
-        className="mt-4 space-y-3"
+        className="mt-5 space-y-3.5"
         onSubmit={onSubmit}
         autoComplete="off"
       >
@@ -274,75 +277,60 @@ export const RegisterPage = () => {
     PRIVACY NOTICE
 ========================== */}
       <section className="w-full">
-        <div
-          className="
-      relative
-      left-1/2
-      -translate-x-1/2
-      w-[90vw]
-      rounded-xl
-      border border-slate-200
-      bg-slate-50
-      p-6
-      shadow-sm
-      dark:border-slate-700
-      dark:bg-slate-800/60
-      md:p-8
-    "
-        >
-          <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 md:text-2xl">
+        <Card className="mx-auto w-full max-w-[600px] p-6 sm:p-8">
+          <h2 className="font-display text-lg font-extrabold tracking-tight text-slate-900 dark:text-slate-100 sm:text-xl">
             Privacy Notice
           </h2>
 
-          <p className="mt-4 text-sm leading-7 text-slate-600 dark:text-slate-300 md:text-base">
+          <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
             To create your PrepFriend account, we collect the information
             you provide in this registration form, including your name,
             username, email address, mobile number, country, highest
             education, current occupation, and password.
           </p>
 
-          <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300 md:text-base">
+          <p className="mt-2.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
             This information is used to create and manage your account,
             authenticate you, provide study and interview-practice
             features, maintain your practice progress, and help keep
             PrepFriend secure.
           </p>
 
-          <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300 md:text-base">
+          <p className="mt-2.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
             Your password is securely protected and is not available for
             viewing by administrators.
           </p>
 
-          <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300 md:text-base">
+          <p className="mt-2.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
             Your practice and learning activity may also be stored when
             you use PrepFriend&apos;s study and interview-practice features.
           </p>
 
-          <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300 md:text-base">
+          <p className="mt-2.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
             For more information about how your information is collected,
             used, stored, and protected, please read our{" "}
             <Link
               to="/privacy-policy"
-              className="font-medium text-primary hover:underline"
+              className="font-semibold text-primary hover:underline dark:text-sky-300"
             >
               Privacy Policy
             </Link>
             .
           </p>
-        </div>
+        </Card>
       </section>
 
       {/* =========================
           GAP
       ========================== */}
-      <div className="h-12 md:h-16" />
+      <div className="h-6 md:h-8" />
 
       {/* =========================
           REGISTER SECTION
       ========================== */}
       <section className="flex w-full justify-center">
-        <Card className="w-[590px] max-w-[calc(100%-2rem)]">
-          <h2 className="text-2xl font-bold">
+        <Card className="w-full max-w-[600px] p-6 sm:p-8">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
             Create your account
           </h2>
 
@@ -427,8 +415,8 @@ export const OtpVerifyPage = () => {
   };
 
   return (
-    <Card>
-      <h2 className="text-2xl font-bold">
+    <Card className="mx-auto max-w-md p-6 sm:p-8">
+      <h2 className="font-display text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
         OTP Verification
       </h2>
 
@@ -715,10 +703,10 @@ export const ForgotPasswordPage = () => {
   };
 
   return (
-    <Card>
+    <Card className="mx-auto max-w-md p-6 sm:p-8">
       {step === 1 && (
         <>
-          <h2 className="text-2xl font-bold">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
             Forgot Password
           </h2>
 
