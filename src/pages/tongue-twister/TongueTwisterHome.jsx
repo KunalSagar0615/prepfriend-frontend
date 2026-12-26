@@ -1,3 +1,4 @@
+import { useAuth } from "../../context/AuthContext";
 import {
   ArrowLeft,
   Download,
@@ -55,7 +56,22 @@ export const TongueTwisterHome = () => {
   const navigate = useNavigate();
 
   const [stats, setStats] = useState(null);
+  const { userId } = useAuth();
   const [history, setHistory] = useState([]);
+  const [deletingId, setDeletingId] = useState(null);
+  const handleDeleteHistory = async (item) => {
+    const id = item.passageId;
+    if (!id || deletingId !== null || !window.confirm("Permanently delete this report? Past practice activity will be preserved.")) return;
+    setDeletingId(id);
+    try {
+      await tongueTwisterService.deleteHistory(id);
+      setHistory((prev) => prev.filter((entry) => String(entry.passageId) !== String(id)));
+      localStorage.removeItem(`PrepFriend_dashboard_analytics_${userId}`);
+      toast.success("Report deleted.");
+    } catch (error) { toast.error(getErrorMessage(error)); }
+    finally { setDeletingId(null); }
+  };
+
   const [loading, setLoading] = useState(true);
   const [starting, setStarting] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -1091,6 +1107,8 @@ export const TongueTwisterHome = () => {
                       </div>
 
                     </div>
+
+                    <Button type="button" variant="danger" size="sm" disabled={deletingId !== null || !item.passageId} onClick={() => handleDeleteHistory(item)}>{deletingId === item.passageId ? "Deleting…" : "Delete passage"}</Button>
 
                     {/* PASSAGE */}
 

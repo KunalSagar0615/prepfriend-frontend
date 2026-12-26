@@ -1,3 +1,4 @@
+import { usePracticeHealth } from "../../hooks/usePracticeHealth";
 import {
   ArrowUpRight,
   Briefcase,
@@ -19,6 +20,7 @@ const DashboardActionCard = ({
   statLabel,
   icon: Icon,
   statIcon: StatIcon,
+  health,
   onClick,
 }) => {
   return (
@@ -123,6 +125,7 @@ const DashboardActionCard = ({
           <span className="text-xs text-slate-500 dark:text-slate-400">
             {statLabel}
           </span>
+          {health && health !== "UP" && <span className="ml-auto text-xs text-amber-600 dark:text-amber-300" role="status">Starting…</span>}
         </div>
       </div>
     </button>
@@ -151,56 +154,60 @@ export const DashboardHero = ({
   };
 
   const greeting = getGreeting();
+  const services = usePracticeHealth();
+  const health = (key, needsAi = true) => services[key] === "UP" && needsAi && services.ai && services.ai !== "UP" ? services.ai : services[key];
 
   const actions = [
     {
       title: "Practice with AI Friend",
+      health: health("ai-friend"),
       description:
         "Practice everyday English conversations with your AI Friend.",
       icon: MessageCircle,
-      stat: stats?.currentStreak ?? 0,
-      statLabel:
-        (stats?.currentStreak ?? 0) === 1 ? "day streak" : "days streak",
+      stat: stats?.modeUsage?.FRIEND ?? "…",
+      statLabel: "completed sessions",
       statIcon: Flame,
       onClick: onFriendPractice,
     },
     {
       title: "Practice with AI Teacher",
+      health: health("ai-teacher"),
       description:
         "Improve your grammar, vocabulary and spoken English.",
       icon: GraduationCap,
-      stat: stats?.practiceDays ?? 0,
-      statLabel:
-        (stats?.practiceDays ?? 0) === 1 ? "practice day" : "practice days",
+      stat: stats?.modeUsage?.ENGLISH_COACH ?? "…",
+      statLabel: "completed sessions",
       statIcon: CalendarDays,
       onClick: onTeacherPractice,
     },
     {
       title: "Practice with Interviewer",
+      health: health("interviewer"),
       description:
         "Prepare for HR and technical interviews with AI.",
       icon: Briefcase,
-      stat: stats?.totalSessions ?? 0,
+      stat: stats?.modeUsage?.INTERVIEW ?? "…",
       statLabel: "completed sessions",
       statIcon: Waves,
       onClick: onInterviewerPractice,
     },
     {
       title: "Custom Practice",
+      health: health("custom-practice"),
       description:
         "Practice with your own questions and practice exactly what you want.",
-      stat: stats?.practiceDays ?? 0,
-      statLabel:
-        (stats?.practiceDays ?? 0) === 1 ? "practice day" : "practice days",
+      stat: stats?.modeUsage?.CUSTOM_PRACTICE ?? "…",
+      statLabel: "completed sessions",
       icon: Sparkles,
       statIcon: CalendarDays,
       onClick: onCustomPractice,
     },
     {
       title: "Tongue Twister",
+      health: health("tongue-twister", false),
       description:
         "Improve your pronunciation, speaking clarity and English fluency.",
-      stat: stats?.tongueTwisterCompleted ?? 0,
+      stat: stats?.modeUsage?.TONGUE_TWISTER ?? stats?.tongueTwisterCompleted ?? "…",
       statLabel:
         (stats?.tongueTwisterCompleted ?? 0) === 1
           ? "completed session"

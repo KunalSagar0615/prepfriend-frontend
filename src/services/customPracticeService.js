@@ -154,6 +154,8 @@ export const customPracticeService = {
     ).data;
   },
 
+  deleteReport: async (sessionId) => axiosClient.delete(`${BASE_URL}/${normalizeSessionId(sessionId)}/report`, { skipToast: true }),
+
   // GET /custom-practice/{sessionId}/report
   getReport: async (sessionId) => {
     const id = normalizeSessionId(sessionId);

@@ -116,12 +116,13 @@ export const ReportsProvider = ({ children }) => {
   // =========================================================
 
   useEffect(() => {
-    if (!userId) {
-      return;
-    }
+    setSessions([]); setQuestionCounts({}); setLoaded(false);
+  }, [userId]);
 
-    loadReports();
-  }, [userId, loadReports]);
+  const removeReport = (id) => {
+    setSessions((prev) => prev.filter((session) => String(session.id) !== String(id)));
+    setQuestionCounts((prev) => Object.fromEntries(Object.entries(prev).filter(([key]) => key !== String(id))));
+  };
 
   // =========================================================
   // REFRESH REPORTS
@@ -164,6 +165,7 @@ export const ReportsProvider = ({ children }) => {
     loaded,
     loadReports,
     refreshReports,
+    removeReport,
   };
 
   return (

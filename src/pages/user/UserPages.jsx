@@ -1,3 +1,5 @@
+import ProfileEditor from "../../components/settings/ProfileEditor";
+import { getErrorMessage } from "../../utils/errorMessages";
 import {
   BarChart3, Calendar, CheckCircle2, Flame, LogOut, Mail, Moon, Phone, ShieldCheck, Sun, Target, Trophy, User, BriefcaseBusiness,
   GraduationCap, Globe2, MessageSquare, Volume2, Play,
@@ -121,7 +123,6 @@ export const UserDashboardPage = () => {
   const { userId, user } = useAuth();
   const navigate = useNavigate();
 
-  const { loadReports } = useReports();
 
   const [analytics, setAnalytics] = useState(null);
   const [error, setError] = useState("");
@@ -140,7 +141,6 @@ export const UserDashboardPage = () => {
     // PRELOAD REPORTS IN BACKGROUND
     // --------------------------------------------------
 
-    loadReports();
 
     tongueTwisterService
       .getStats()
@@ -193,21 +193,14 @@ export const UserDashboardPage = () => {
       }
     })();
 
-  }, [userId, loadReports]);
-
-  if (error) {
-    return (
-      <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-600 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-400">
-        {error}
-      </div>
-    );
-  }
+  }, [userId]);
 
   return (
     <div className="space-y-8">
-
+      {error && <p role="status" className="rounded-xl p-3 text-sm text-amber-700 dark:text-amber-300">{error} Practice services may still be starting. Refresh in a moment.</p>}
       <DashboardHero
         stats={{
+          modeUsage: analytics?.modeUsage,
           currentStreak:
             analytics?.currentStreak ?? "...",
 
@@ -1074,6 +1067,7 @@ export const SessionDetailsPage = () => {
 
 export const ReportsPage = () => {
   const navigate = useNavigate();
+  const { userId } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const sessionIdParam = searchParams.get("session");
@@ -1083,8 +1077,23 @@ export const ReportsPage = () => {
     questionCounts,
     reportSessions,
     loading,
+    refreshReports,
+    removeReport,
   } = useReports();
 
+  const [deletingId, setDeletingId] = useState(null);
+  useEffect(() => { refreshReports(); }, [userId]);
+  const handleDelete = async (session) => {
+    if (deletingId !== null || !window.confirm("Permanently delete this report? Your practice calendar will not change.")) return;
+    setDeletingId(session.id);
+    try {
+      await sessionService.deleteReport(session.id);
+      removeReport(session.id);
+      localStorage.removeItem(`PrepFriend_dashboard_analytics_${userId}`);
+      toast.success("Report deleted.");
+    } catch (error) { toast.error(getErrorMessage(error)); }
+    finally { setDeletingId(null); }
+  };
   const [modeFilter, setModeFilter] = useState("ALL");
 
   const [selectedSessionId, setSelectedSessionId] = useState(
@@ -1732,7 +1741,7 @@ export const ReportsPage = () => {
 
                 {/* ACTIONS */}
 
-                <div className="mt-5 flex gap-2">
+                <div className="mt-5 flex flex-wrap gap-2">
 
                   <Button
                     type="button"
@@ -1765,6 +1774,7 @@ export const ReportsPage = () => {
                       ? "Downloading..."
                       : "Download PDF"}
                   </Button>
+                  <Button type="button" variant="danger" className="text-xs" disabled={deletingId !== null} onClick={() => handleDelete(session)}>{deletingId === session.id ? "Deleting…" : "Delete report"}</Button>
 
                 </div>
 
@@ -1803,7 +1813,9 @@ export const SettingsPage = () => {
     analytics,
     loading,
     refreshSettings,
+    loadSettings,
   } = useSettings();
+  useEffect(() => { loadSettings(); }, [loadSettings]);
 
   const navigate = useNavigate();
 
@@ -2089,6 +2101,8 @@ export const SettingsPage = () => {
           </div>
         </div>
       </section>
+
+      <ProfileEditor profile={profile} onUpdated={refreshSettings} />
 
       {/* =====================================================
           APPEARANCE

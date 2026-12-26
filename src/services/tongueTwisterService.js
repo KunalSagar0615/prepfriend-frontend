@@ -13,6 +13,7 @@ export const tongueTwisterService = {
   getStats: async () =>
     (await axiosClient.get("/api/tongue-twister/stats")).data,
 
+  deleteHistory: async (passageId) => axiosClient.delete(`/api/tongue-twister/history/${passageId}`, { skipToast: true }),
   getHistory: async () =>
     (await axiosClient.get("/api/tongue-twister/history")).data,
 };

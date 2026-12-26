@@ -3,6 +3,10 @@ const map = {
   401: "Unauthorized. Please login again.",
   403: "Forbidden. You do not have access.",
   404: "Requested resource not found.",
+  409: "This information is already in use, or the request conflicts with the current state.",
+  429: "Too many attempts. Please wait before requesting another code.",
+  502: "Service is starting. Please try again shortly.",
+  503: "Service is starting. Please try again shortly.",
   500: "Internal server error. Please try later.",
 };
 
@@ -12,12 +16,9 @@ export const getErrorMessage = (error) => {
   }
   const status = error.response.status;
   const text = error.response.data?.message || error.response.data?.error;
-  if (text) {
+  if (typeof text === "string" && text) {
   const lowerText = text.toLowerCase();
 
-  if (lowerText.includes("otp")) {
-    return "Invalid or expired OTP.";
-  }
 
   if (lowerText.includes("gemini")) {
     return "AI service is currently unavailable.";

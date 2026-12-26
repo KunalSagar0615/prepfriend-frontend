@@ -1,3 +1,4 @@
+import { useAuth } from "../../context/AuthContext";
 import {
   Clock3,
   FileText,
@@ -75,7 +76,22 @@ export const CustomPracticeHome = () => {
   const [pausedSessions, setPausedSessions] =
     useState([]);
 
+  const { userId } = useAuth();
   const [history, setHistory] = useState([]);
+  const [deletingId, setDeletingId] = useState(null);
+  const handleDeleteReport = async (item) => {
+    const id = item.sessionId;
+    if (!id || deletingId !== null || !window.confirm("Permanently delete this report? Past practice activity will be preserved.")) return;
+    setDeletingId(id);
+    try {
+      await customPracticeService.deleteReport(id);
+      setHistory((prev) => prev.filter((entry) => String(entry.sessionId) !== String(id)));
+      localStorage.removeItem(`PrepFriend_dashboard_analytics_${userId}`);
+      toast.success("Report deleted.");
+    } catch (error) { toast.error(getErrorMessage(error)); }
+    finally { setDeletingId(null); }
+  };
+
 
   const [loading, setLoading] = useState(true);
 
@@ -377,6 +393,7 @@ export const CustomPracticeHome = () => {
                         View Report
                       </span>
                     </Button>
+                    <Button type="button" variant="danger" size="sm" disabled={deletingId !== null} onClick={() => handleDeleteReport(session)}>{deletingId === session.sessionId ? "Deleting…" : "Delete report"}</Button>
                   </div>
 
                   <div className="mt-3 flex flex-wrap gap-3 text-sm text-slate-500 dark:text-slate-400">

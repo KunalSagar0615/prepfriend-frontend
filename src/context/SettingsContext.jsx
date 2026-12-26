@@ -1,11 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
-
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useAuth } from "./AuthContext";
 import { userService } from "../services/userService";
 import { dashboardService } from "../services/dashboardService";
@@ -13,188 +6,56 @@ import { dashboardService } from "../services/dashboardService";
 const SettingsContext = createContext(null);
 
 export const SettingsProvider = ({ children }) => {
-  const { userId, user: cachedUser, setUser } = useAuth();
-
+  const { userId, user, setUser } = useAuth();
+  const latest = useRef({ user, setUser });
+  latest.current = { user, setUser };
+  const generation = useRef(0);
+  const owner = useRef(userId);
+  if (owner.current !== userId) { owner.current = userId; ++generation.current; }
   const [profile, setProfile] = useState(null);
   const [analytics, setAnalytics] = useState(null);
-
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
-
-  // =========================================================
-  // CACHE KEY
-  // =========================================================
-
-  const ANALYTICS_CACHE_KEY =
-    userId
-      ? `prepfriend_dashboard_analytics_${userId}`
-      : null;
-
-  // =========================================================
-  // LOAD SETTINGS
-  // =========================================================
-
-  const loadSettings = useCallback(
-    async (forceRefresh = false) => {
-      if (!userId) {
-        setProfile(null);
-        setAnalytics(null);
-        setLoaded(false);
-        return;
-      }
-
-      // Already loaded → don't request again
-      if (loaded && !forceRefresh) {
-        return;
-      }
-
-      setLoading(true);
-
-      try {
-        // -----------------------------------------------------
-        // LOAD CACHED ANALYTICS IMMEDIATELY
-        // -----------------------------------------------------
-
-        if (ANALYTICS_CACHE_KEY) {
-          const cachedAnalytics =
-            localStorage.getItem(ANALYTICS_CACHE_KEY);
-
-          if (cachedAnalytics) {
-            try {
-              setAnalytics(
-                JSON.parse(cachedAnalytics)
-              );
-            } catch {
-              localStorage.removeItem(
-                ANALYTICS_CACHE_KEY
-              );
-            }
-          }
-        }
-
-        // -----------------------------------------------------
-        // LOAD PROFILE + ANALYTICS
-        // -----------------------------------------------------
-
-        const [profileData, analyticsData] =
-          await Promise.all([
-            userService.getProfile(),
-
-            dashboardService.getAnalytics(),
-          ]);
-
-        // -----------------------------------------------------
-        // PROFILE
-        // -----------------------------------------------------
-
-        setProfile(profileData);
-
-        setUser({
-          ...profileData,
-          role: cachedUser?.role,
-        });
-
-        // -----------------------------------------------------
-        // ANALYTICS
-        // -----------------------------------------------------
-
-        setAnalytics(analyticsData);
-
-        if (ANALYTICS_CACHE_KEY) {
-          localStorage.setItem(
-            ANALYTICS_CACHE_KEY,
-            JSON.stringify(analyticsData)
-          );
-        }
-
-        setLoaded(true);
-      } catch {
-        // -----------------------------------------------------
-        // PROFILE FALLBACK
-        // -----------------------------------------------------
-
-        if (!profile) {
-          setProfile(cachedUser || null);
-        }
-
-        // -----------------------------------------------------
-        // Analytics can still remain from localStorage
-        // -----------------------------------------------------
-
-        setLoaded(true);
-      } finally {
-        setLoading(false);
-      }
-    },
-    [
-      userId,
-      cachedUser,
-      setUser,
-      loaded,
-      ANALYTICS_CACHE_KEY,
-      profile,
-    ]
-  );
-
-  // =========================================================
-  // PRELOAD WHEN USER IS AVAILABLE
-  // =========================================================
-
-  useEffect(() => {
-    if (!userId) {
-      setProfile(null);
-      setAnalytics(null);
-      setLoaded(false);
-      return;
+  const loadSettings = useCallback(async () => {
+    const request = ++generation.current;
+    if (!userId) { setProfile(null); setAnalytics(null); setLoaded(false); setLoading(false); return; }
+    const key = `PrepFriend_dashboard_analytics_${userId}`;
+    setLoading(true);
+    try {
+      const cached = localStorage.getItem(key);
+      if (cached) setAnalytics(JSON.parse(cached));
+    } catch { localStorage.removeItem(key); }
+    // Profile is loaded independently from practice analytics.
+    try {
+      const next = await userService.getProfile();
+      if (generation.current !== request) return;
+      setProfile(next);
+      latest.current.setUser({ ...next, role: next.role ?? latest.current.user?.role });
+    } catch {
+      if (generation.current === request) setProfile(latest.current.user);
+    } finally {
+      if (generation.current === request) { setLoading(false); setLoaded(true); }
     }
-
-    loadSettings();
-  }, [userId, loadSettings]);
-
-  // =========================================================
-  // REFRESH SETTINGS
-  // =========================================================
-
-  const refreshSettings = useCallback(async () => {
-    setLoaded(false);
-
-    await loadSettings(true);
-  }, [loadSettings]);
-
-  // =========================================================
-  // CONTEXT VALUE
-  // =========================================================
-
-  const value = {
-    profile,
-    analytics,
-
-    loading,
-    loaded,
-
-    loadSettings,
-    refreshSettings,
+    try {
+      const data = await dashboardService.getAnalytics();
+      if (generation.current !== request) return;
+      setAnalytics(data);
+      localStorage.setItem(key, JSON.stringify(data));
+    } catch { /* Keep cached analytics available. */ }
+  }, [userId]);
+  // No eager request on login: Settings loads its data when opened.
+  useEffect(() => {
+    if (!userId) { setProfile(null); setAnalytics(null); setLoaded(false); setLoading(false); }
+  }, [userId]);
+  const refreshSettings = (updated) => {
+    if (updated?.id) { ++generation.current; setProfile(updated); setLoaded(true); setLoading(false); }
+    else return loadSettings();
   };
-
-  return (
-    <SettingsContext.Provider value={value}>
-      {children}
-    </SettingsContext.Provider>
-  );
+  return <SettingsContext.Provider value={{ profile: profile?.id != null && String(profile.id) === String(userId) ? profile : null, analytics, loading, loaded, loadSettings, refreshSettings }}>{children}</SettingsContext.Provider>;
 };
-
-// =========================================================
-// CUSTOM HOOK
-// =========================================================
 
 export const useSettings = () => {
   const context = useContext(SettingsContext);
-
-  if (!context) {
-    throw new Error(
-      "useSettings must be used inside SettingsProvider"
-    );
-  }
-
+  if (!context) throw new Error("useSettings must be used inside SettingsProvider");
   return context;
 };

@@ -53,7 +53,7 @@ export default function CTASection({ serverReady, AuthCTA }) {
               </>
             ) : (
               <div className="inline-flex items-center gap-3 rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-medium text-white backdrop-blur-sm">
-                <span>AI services are starting up</span>
+                <span>Sign-in service is starting up</span>
                 <span className="flex items-center gap-1" aria-hidden="true">
                   <span className="pf-warmup-dot" />
                   <span className="pf-warmup-dot" />

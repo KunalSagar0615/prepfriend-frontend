@@ -34,29 +34,24 @@ export default function LandingPage() {
   const [serverReady, setServerReady] = useState(false);
 
   useEffect(() => {
-    let interval;
-
+    let cancelled = false;
+    let timer;
+    const controller = new AbortController();
     const checkHealth = async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}/api/warmup`);
+        const response = await fetch(`${API_BASE_URL}/api/warmup`, { signal: controller.signal });
         const data = await response.json();
-
-        if (data?.status === "UP") {
+        if (!cancelled && (data.authReady ?? data.status === "UP")) {
           setServerReady(true);
-
-          if (interval) {
-            clearInterval(interval);
-          }
+          return;
         }
       } catch {
-        // Backend still waking up
+        // Auth service still waking up.
       }
+      if (!cancelled) timer = setTimeout(checkHealth, 3000);
     };
-
     checkHealth();
-    interval = setInterval(checkHealth, 5000);
-
-    return () => clearInterval(interval);
+    return () => { cancelled = true; clearTimeout(timer); controller.abort(); };
   }, []);
 
   return (
@@ -97,9 +92,9 @@ export default function LandingPage() {
                 aria-live="polite"
                 className="flex items-center gap-2 rounded-xl border border-amber-300/70 bg-amber-50/95 px-2.5 py-1.5 text-xs font-semibold text-amber-800 dark:border-amber-700/50 dark:bg-amber-950/50 dark:text-amber-200 sm:px-3.5 sm:py-2 sm:text-sm"
               >
-                <span className="whitespace-nowrap sm:hidden">Starting AI</span>
+                <span className="whitespace-nowrap sm:hidden">Starting login</span>
                 <span className="hidden whitespace-nowrap sm:inline">
-                  Preparing AI services
+                  Preparing sign-in
                 </span>
                 <span className="flex items-center gap-1" aria-hidden="true">
                   <span className="pf-warmup-dot" />

@@ -110,7 +110,7 @@ export default function HeroSection({ serverReady, AuthCTA }) {
                 role="status"
                 className="text-sm font-medium text-slate-600 dark:text-slate-300"
               >
-                Preparing AI services… You can try the interactive demo right now.
+                Preparing sign-in… You can try the interactive demo right now.
               </span>
             )}
           </div>
@@ -122,7 +122,7 @@ export default function HeroSection({ serverReady, AuthCTA }) {
                 (serverReady ? "bg-primary" : "bg-amber-500")
               }
             />
-            {serverReady ? "AI services online" : "Backend waking up"} · Demo works without login
+            {serverReady ? "Sign-in ready" : "Backend waking up"} · Demo works without login
           </p>
         </div>
 
