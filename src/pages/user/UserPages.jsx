@@ -2,7 +2,7 @@ import ProfileEditor from "../../components/settings/ProfileEditor";
 import { getErrorMessage } from "../../utils/errorMessages";
 import {
   BarChart3, Calendar, CheckCircle2, Flame, LogOut, Mail, Moon, Phone, ShieldCheck, Sun, Target, Trophy, User, BriefcaseBusiness,
-  GraduationCap, Globe2, MessageSquare, Volume2, Play,
+  GraduationCap, Globe2, MessageSquare, Volume2, Play, Pencil, X,
 } from "lucide-react";
 import { useEffect, useRef, useMemo, useState } from "react";
 import { translateText, getTranslationLabel } from "../../utils/translation";
@@ -1820,6 +1820,20 @@ export const SettingsPage = () => {
   const navigate = useNavigate();
 
   const [profileError, setProfileError] = useState("");
+  const [profileEditorOpen, setProfileEditorOpen] = useState(false);
+  const editorRef = useRef(null);
+  const editButtonRef = useRef(null);
+  useEffect(() => {
+    if (profileEditorOpen && editorRef.current) {
+      editorRef.current.scrollIntoView({ block: "start", behavior: "smooth" });
+      editorRef.current.focus({ preventScroll: true });
+    }
+  }, [profileEditorOpen]);
+  const closeProfileEditor = () => {
+    setProfileEditorOpen(false);
+    requestAnimationFrame(() => editButtonRef.current?.focus());
+  };
+
 
 
   // =========================================================
@@ -2001,7 +2015,7 @@ export const SettingsPage = () => {
 
         <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
           Manage your profile and personalize your
-          PerpFriend experience.
+          PrepFriend experience.
         </p>
       </section>
 
@@ -2059,6 +2073,18 @@ export const SettingsPage = () => {
               )}
 
             </div>
+
+            <button
+              ref={editButtonRef}
+              type="button"
+              aria-controls="profile-editor"
+              aria-expanded={profileEditorOpen}
+              onClick={() => profileEditorOpen ? closeProfileEditor() : setProfileEditorOpen(true)}
+              className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:self-center"
+            >
+              {profileEditorOpen ? <X size={16} aria-hidden="true" /> : <Pencil size={16} aria-hidden="true" />}
+              {profileEditorOpen ? "Close editor" : "Edit profile"}
+            </button>
           </div>
         </div>
 
@@ -2102,7 +2128,24 @@ export const SettingsPage = () => {
         </div>
       </section>
 
-      <ProfileEditor profile={profile} onUpdated={refreshSettings} />
+      {profileEditorOpen && (
+        <section
+          ref={editorRef}
+          id="profile-editor"
+          tabIndex={-1}
+          className="scroll-mt-24 focus:outline-none"
+          aria-label="Edit account details"
+        >
+          {profile ? (
+            <ProfileEditor profile={profile} onUpdated={refreshSettings} onClose={closeProfileEditor} />
+          ) : (
+            <Card className="space-y-3">
+              <p role="alert" className="text-sm text-slate-600 dark:text-slate-300">We couldn’t load your profile. Please try again before editing your account.</p>
+              <Button type="button" onClick={loadSettings}>Retry profile</Button>
+            </Card>
+          )}
+        </section>
+      )}
 
       {/* =====================================================
           APPEARANCE

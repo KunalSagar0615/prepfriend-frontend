@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { UserRound, Mail, LockKeyhole, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Button, Card, Input } from "../common/UI";
@@ -20,7 +21,7 @@ const emptyPassword = { currentPassword: "", otp: "", newPassword: "", confirmPa
 const otpProps = { required: true, inputMode: "numeric", pattern: "[0-9]{6}", maxLength: 6, autoComplete: "one-time-code" };
 const currentPassProps = { required: true, type: "password", autoComplete: "current-password" };
 
-export default function ProfileEditor({ profile, onUpdated }) {
+export default function ProfileEditor({ profile, onUpdated, onClose }) {
   const { setUser, logout, user } = useAuth();
   const navigate = useNavigate();
   const [details, setDetails] = useState(() => getDetails(profile));
@@ -29,6 +30,7 @@ export default function ProfileEditor({ profile, onUpdated }) {
   const [emailSent, setEmailSent] = useState(false);
   const [passwordSent, setPasswordSent] = useState(false);
   const [busy, setBusy] = useState("");
+  const [activeSection, setActiveSection] = useState("details");
   const [error, setError] = useState({});
   useEffect(() => setDetails(getDetails(profile)), [profile]);
   const run = async (section, action) => {
@@ -96,11 +98,31 @@ export default function ProfileEditor({ profile, onUpdated }) {
     <Input label={label} value={state[key]} onChange={(e) => setter((prev) => ({ ...prev, [key]: e.target.value }))} disabled={!!busy} {...props} />
   );
   const feedback = (section) => error[section] && <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">{error[section]}</p>;
-  if (!profile?.id) return null;
+  const sections = [
+    { id: "details", title: "Personal details", icon: UserRound },
+    { id: "email", title: "Change email", icon: Mail },
+    { id: "password", title: "Change password", icon: LockKeyhole },
+  ];
   return (
     <section className="space-y-4">
-      <Card>
-        <h2 className="text-lg font-bold mb-4">Edit profile</h2>
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">Edit account</h2>
+          <button type="button" disabled={!!busy} aria-label="Close account editor" onClick={onClose} className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+        <div role="group" aria-label="Account editing sections" className="grid gap-2 sm:grid-cols-3">
+          {sections.map(({ id, title, icon: Icon }) => (
+            <button key={id} type="button" aria-pressed={id === activeSection} disabled={!!busy} onClick={() => setActiveSection(id)}
+              className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition disabled:opacity-60 ${id === activeSection ? "border-primary bg-primary text-white" : "border-slate-200 text-slate-700 hover:border-primary dark:border-slate-700 dark:text-slate-200"}`}>
+              <Icon size={17} aria-hidden="true" />{title}
+            </button>
+          ))}
+        </div>
+      </div>
+      {activeSection === "details" && <Card>
+        <h3 className="text-lg font-bold mb-4">Personal details</h3>
         <form onSubmit={saveDetails} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             {fields.map(([key, label, props]) => <Input key={key} label={label} value={details[key]} onChange={(e) => setDetails((prev) => ({ ...prev, [key]: e.target.value }))} disabled={!!busy} {...props} />)}
@@ -108,9 +130,9 @@ export default function ProfileEditor({ profile, onUpdated }) {
           {feedback("details")}
           <Button type="submit" disabled={!!busy}>{busy === "details" ? "Saving…" : "Save changes"}</Button>
         </form>
-      </Card>
-      <Card>
-        <h2 className="text-lg font-bold mb-2">Change email</h2>
+      </Card>}
+      {activeSection === "email" && <Card>
+        <h3 className="text-lg font-bold mb-2">Change email</h3>
         <p className="text-sm text-slate-500 mb-4">Verify both your current and new email addresses. Codes expire after five minutes.</p>
         <form onSubmit={emailSubmit} className="space-y-3">
           {field(email, setEmail, "newEmail", "New email address", { type: "email", required: true, maxLength: 254, readOnly: emailSent })}
@@ -125,9 +147,9 @@ export default function ProfileEditor({ profile, onUpdated }) {
             {emailSent && <Button variant="secondary" type="button" disabled={!!busy} onClick={() => { setEmailSent(false); setEmail((prev) => ({ ...prev, currentEmailOtp: "", newEmailOtp: "" })); }}>Change address / resend codes</Button>}
           </div>
         </form>
-      </Card>
-      <Card>
-        <h2 className="text-lg font-bold mb-2">Change password</h2>
+      </Card>}
+      {activeSection === "password" && <Card>
+        <h3 className="text-lg font-bold mb-2">Change password</h3>
         <p className="text-sm text-slate-500 mb-4">A verification code will be sent to your verified email address.</p>
         <form onSubmit={passwordSubmit} className="space-y-3">
           {field(password, setPassword, "currentPassword", "Current password", currentPassProps)}
@@ -142,7 +164,7 @@ export default function ProfileEditor({ profile, onUpdated }) {
             {passwordSent && <Button variant="secondary" type="button" disabled={!!busy} onClick={() => { setPasswordSent(false); setPassword((prev) => ({ ...emptyPassword, currentPassword: prev.currentPassword })); }}>Request a new code</Button>}
           </div>
         </form>
-      </Card>
+      </Card>}
     </section>
   );
 }
