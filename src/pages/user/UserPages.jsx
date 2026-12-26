@@ -1,8 +1,10 @@
+import { ReportsLibrary } from "../../components/reports/ReportsLibrary";
+import { ACTIVITY_CHANGED } from "../../utils/dashboardActivity";
 import ProfileEditor from "../../components/settings/ProfileEditor";
 import { getErrorMessage } from "../../utils/errorMessages";
 import {
   BarChart3, Calendar, CheckCircle2, Flame, LogOut, Mail, Moon, Phone, ShieldCheck, Sun, Target, Trophy, User, BriefcaseBusiness,
-  GraduationCap, Globe2, MessageSquare, Volume2, Play, Pencil, X,
+  GraduationCap, Globe2, MessageSquare, Volume2, Play, Pencil, X, RefreshCw, Trash2, Download, ArrowLeft,
 } from "lucide-react";
 import { useEffect, useRef, useMemo, useState } from "react";
 import { translateText, getTranslationLabel } from "../../utils/translation";
@@ -17,13 +19,11 @@ import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 import { useVoicePractice } from "../../hooks/useVoicePractice";
 import { conversationService } from "../../services/conversationService";
-import { tongueTwisterService } from "../../services/tongueTwisterService";
 import { dashboardService } from "../../services/dashboardService";
 import { reportService } from "../../services/reportService";
 import { sessionService } from "../../services/sessionService";
 import { userService } from "../../services/userService";
 import { isEmailVerified } from "../../utils/emailVerified";
-import { useReports } from "../../context/ReportsContext.jsx";
 import { useSettings } from "../../context/SettingsContext";
 import PulseGridLoader from "../../components/common/PulseGridLoader";
 
@@ -127,77 +127,43 @@ export const UserDashboardPage = () => {
   const [analytics, setAnalytics] = useState(null);
   const [error, setError] = useState("");
   const [heatmapLoading, setHeatmapLoading] = useState(true);
-  const [tongueTwisterStats, setTongueTwisterStats] = useState(null);
-
-  const ANALYTICS_CACHE_KEY =
-    `PrepFriend_dashboard_analytics_${userId}`;
-
+  const refreshRef = useRef(() => {});
   useEffect(() => {
-    if (!userId) {
-      return;
-    }
-
-    // --------------------------------------------------
-    // PRELOAD REPORTS IN BACKGROUND
-    // --------------------------------------------------
-
-
-    tongueTwisterService
-      .getStats()
-      .then((data) => {
-        setTongueTwisterStats(data);
-      })
-      .catch(() => {
-        setTongueTwisterStats(null);
-      });
-
-    // --------------------------------------------------
-    // LOAD DASHBOARD ANALYTICS
-    // --------------------------------------------------
-
-    const cachedAnalytics =
-      localStorage.getItem(ANALYTICS_CACHE_KEY);
-
-    if (cachedAnalytics) {
-      try {
-        const parsed = JSON.parse(cachedAnalytics);
-
-        setAnalytics(parsed);
-        setHeatmapLoading(false);
-      } catch {
-        localStorage.removeItem(
-          ANALYTICS_CACHE_KEY
-        );
-      }
-    }
-
-    (async () => {
+    if (!userId) return;
+    let active = true, sequence = 0;
+    setAnalytics(null);
+    // Never display stale cached counts as if they were current.
+    localStorage.removeItem(`PrepFriend_dashboard_analytics_${userId}`);
+    const refresh = async () => {
+      const request = ++sequence;
+      setHeatmapLoading(true);
       setError("");
-
       try {
-        const data =
-          await dashboardService.getAnalytics();
-
-        setAnalytics(data);
-
-        localStorage.setItem(
-          ANALYTICS_CACHE_KEY,
-          JSON.stringify(data)
-        );
+        const data = await dashboardService.getAnalytics();
+        if (active && request === sequence) setAnalytics(data);
       } catch {
-        setError(
-          "Unable to load dashboard data."
-        );
+        if (active && request === sequence) setError("Unable to refresh your practice totals. Please retry.");
       } finally {
-        setHeatmapLoading(false);
+        if (active && request === sequence) setHeatmapLoading(false);
       }
-    })();
-
+    };
+    refreshRef.current = refresh;
+    refresh();
+    const onFocus = () => { if (document.visibilityState === "visible") refresh(); };
+    window.addEventListener(ACTIVITY_CHANGED, refresh);
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
+    return () => {
+      active = false;
+      window.removeEventListener(ACTIVITY_CHANGED, refresh);
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
+    };
   }, [userId]);
 
   return (
     <div className="space-y-8">
-      {error && <p role="status" className="rounded-xl p-3 text-sm text-amber-700 dark:text-amber-300">{error} Practice services may still be starting. Refresh in a moment.</p>}
+      {error && <p role="alert" className="rounded-xl p-3 text-sm text-amber-700 dark:text-amber-300">{error}</p>}
       <DashboardHero
         stats={{
           modeUsage: analytics?.modeUsage,
@@ -213,14 +179,6 @@ export const UserDashboardPage = () => {
           reportsGenerated:
             analytics?.reportsGenerated ?? "...",
 
-          tongueTwisterSessions:
-            tongueTwisterStats?.totalSessions ?? "...",
-
-          tongueTwisterCompleted:
-            tongueTwisterStats?.completedSessions ?? "...",
-
-          tongueTwisterPassages:
-            tongueTwisterStats?.totalPassages ?? "...",
         }}
 
         userName={
@@ -269,28 +227,22 @@ export const UserDashboardPage = () => {
 
       <section>
 
-        <div className="mb-4">
-
-          <p className="text-sm font-semibold text-sky-500">
-            Your Consistency
-          </p>
-
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Every practice day moves you one step forward.
-          </p>
-
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div><h2 className="text-xl font-bold text-slate-900 dark:text-white">Your consistency</h2>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Completed sessions across all five practice modes.</p></div>
+          <Button variant="secondary" onClick={() => refreshRef.current()} disabled={heatmapLoading} aria-label="Refresh practice totals">
+            <RefreshCw size={16} className={`mr-2 ${heatmapLoading ? "animate-spin" : ""}`}/> Refresh
+          </Button>
         </div>
 
-        {heatmapLoading ? (
+        {heatmapLoading && !analytics ? (
           <div className="flex justify-center py-10">
             <PulseGridLoader />
           </div>
+        ) : analytics ? (
+          <ActivityHeatmap activityHeatmap={analytics.activityHeatmap || {}} />
         ) : (
-          <ActivityHeatmap
-            activityHeatmap={
-              analytics?.activityHeatmap || {}
-            }
-          />
+          <Card><p className="text-sm text-slate-500">Practice totals are unavailable. Select Refresh to try again.</p></Card>
         )}
 
       </section>
@@ -439,7 +391,6 @@ export const ChatPracticePage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { refreshReports } = useReports();
 
   // Keep only the CURRENT question in messages.
   // ChatWindow can continue using the existing messages prop.
@@ -707,9 +658,6 @@ export const ChatPracticePage = () => {
     try {
       await sessionService.end(id);
 
-      // Update the reports cache before opening Reports.
-      await refreshReports();
-
       toast.success("Session completed successfully");
 
       navigate(`/reports?session=${id}`);
@@ -759,7 +707,6 @@ export const VoicePracticePage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { refreshReports } = useReports();
   const [question, setQuestion] = useState("Loading first AI question...");
   const [questionNumber, setQuestionNumber] = useState(1);
   const [conversationId, setConversationId] = useState(null);
@@ -910,9 +857,6 @@ export const VoicePracticePage = () => {
 
     try {
       await sessionService.end(id);
-
-      // Update the reports cache before opening Reports.
-      await refreshReports();
 
       toast.success("Session completed successfully");
 
@@ -1072,88 +1016,37 @@ export const ReportsPage = () => {
 
   const sessionIdParam = searchParams.get("session");
 
-  const {
-    sessions,
-    questionCounts,
-    reportSessions,
-    loading,
-    refreshReports,
-    removeReport,
-  } = useReports();
-
+  const [selectedSession, setSelectedSession] = useState(null);
+  const [loading, setLoading] = useState(Boolean(sessionIdParam));
+  const [loadError, setLoadError] = useState("");
   const [deletingId, setDeletingId] = useState(null);
-  useEffect(() => { refreshReports(); }, [userId]);
+  useEffect(() => {
+    if (!sessionIdParam || !userId) return;
+    let alive = true;
+    setLoading(true); setLoadError(""); setSelectedSession(null);
+    sessionService.getByUserId(userId).then(sessions => {
+      if (alive) setSelectedSession((Array.isArray(sessions) ? sessions : []).find(s => String(s.id) === String(sessionIdParam) && s.status === "COMPLETED") || null);
+    }).catch(error => { if (alive) setLoadError(getErrorMessage(error)); })
+      .finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
+  }, [userId, sessionIdParam]);
   const handleDelete = async (session) => {
     if (deletingId !== null || !window.confirm("Permanently delete this report? Your practice calendar will not change.")) return;
     setDeletingId(session.id);
     try {
       await sessionService.deleteReport(session.id);
-      removeReport(session.id);
-      localStorage.removeItem(`PrepFriend_dashboard_analytics_${userId}`);
+      setSelectedSession(null);
+      setSearchParams({});
       toast.success("Report deleted.");
     } catch (error) { toast.error(getErrorMessage(error)); }
     finally { setDeletingId(null); }
   };
-  const [modeFilter, setModeFilter] = useState("ALL");
-
-  const [selectedSessionId, setSelectedSessionId] = useState(
-    sessionIdParam || null
-  );
-
   const [conversations, setConversations] = useState([]);
   const [aiReport, setAiReport] = useState(null);
 
   const [detailLoading, setDetailLoading] = useState(false);
   const [downloadingId, setDownloadingId] = useState(null);
 
-  const MODE_FILTER_OPTIONS = [
-    { value: "ALL", label: "All Modes" },
-    { value: "INTERVIEW", label: "INTERVIEW" },
-    { value: "FRIEND", label: "FRIEND" },
-    { value: "ENGLISH_COACH", label: "ENGLISH_COACH" },
-  ];
-
-  // =========================================================
-  // MODE FILTER
-  // =========================================================
-
-  const filteredReportSessions = useMemo(() => {
-    if (modeFilter === "ALL") {
-      return reportSessions;
-    }
-
-    return reportSessions.filter(
-      (session) => session.mode === modeFilter
-    );
-  }, [reportSessions, modeFilter]);
-
-  // =========================================================
-  // SELECTED SESSION
-  // =========================================================
-
-  const selectedSession = useMemo(() => {
-    if (!selectedSessionId) {
-      return null;
-    }
-
-    return (
-      sessions.find(
-        (session) =>
-          String(session.id) ===
-          String(selectedSessionId)
-      ) || null
-    );
-  }, [sessions, selectedSessionId]);
-
-  // =========================================================
-  // SYNC URL WITH SELECTED SESSION
-  // =========================================================
-
-  useEffect(() => {
-    setSelectedSessionId(sessionIdParam || null);
-  }, [sessionIdParam]);
-
-  // =========================================================
   // LOAD SELECTED REPORT
   // =========================================================
 
@@ -1215,27 +1108,8 @@ export const ReportsPage = () => {
   // VIEW REPORT
   // =========================================================
 
-  const handleViewReport = (session) => {
-    const id = String(session.id);
-
-    setSelectedSessionId(id);
-
-    setSearchParams({
-      session: id,
-    });
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  };
-
-  // =========================================================
-  // BACK TO ALL REPORTS
-  // =========================================================
-
   const handleBackToReports = () => {
-    setSelectedSessionId(null);
+    setSelectedSession(null);
 
     setSearchParams({});
 
@@ -1288,7 +1162,7 @@ export const ReportsPage = () => {
   // INITIAL LOADING
   // =========================================================
 
-  if (loading) {
+  if (sessionIdParam && loading) {
     return (
       <div className="flex min-h-[40vh] items-center justify-center">
         <PulseGridLoader />
@@ -1316,12 +1190,11 @@ export const ReportsPage = () => {
               </div>
 
               <h2 className="mt-4 text-xl font-bold text-slate-900 dark:text-white">
-                Report Not Found
+                {loadError ? "Unable to load report" : "Report Not Found"}
               </h2>
 
               <p className="mt-2 max-w-md text-sm text-slate-500 dark:text-slate-400">
-                We couldn't find the requested
-                practice session.
+                {loadError || "We couldn't find the requested practice session."}
               </p>
 
               <Button
@@ -1575,12 +1448,14 @@ export const ReportsPage = () => {
                   type="button"
                   variant="secondary"
                   onClick={() =>
-                    navigate("/dashboard")
+                    handleBackToReports()
                   }
                 >
-                  Back to Home
+                  Back to Reports
                 </Button>
 
+                <Button type="button" variant="danger" disabled={deletingId !== null}
+                  onClick={() => handleDelete(selectedSession)}><Trash2 size={16} className="mr-2"/> {deletingId !== null ? "Deleting…" : "Delete report"}</Button>
                 <Button
                   type="button"
                   disabled={
@@ -1611,182 +1486,9 @@ export const ReportsPage = () => {
   }
 
   // =========================================================
-  // ALL REPORTS PAGE
-  // /reports
-  // =========================================================
+  // Unified report library for all five practice modes.
+  return <ReportsLibrary />;
 
-  return (
-    <div className="space-y-5">
-
-      {/* HEADER */}
-
-      <Card>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-
-          <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-              Reports
-            </h2>
-
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Review your completed practice
-              sessions.
-            </p>
-          </div>
-
-          <label className="flex items-center gap-2 text-sm">
-
-            <span className="font-medium text-slate-600 dark:text-slate-300">
-              Filter by Mode:
-            </span>
-
-            <select
-              value={modeFilter}
-              onChange={(e) =>
-                setModeFilter(e.target.value)
-              }
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-sky-500/20 dark:border-slate-700 dark:bg-slate-900"
-            >
-              {MODE_FILTER_OPTIONS.map(
-                (option) => (
-                  <option
-                    key={option.value}
-                    value={option.value}
-                  >
-                    {option.label}
-                  </option>
-                )
-              )}
-            </select>
-
-          </label>
-
-        </div>
-      </Card>
-
-      {/* REPORT CARDS */}
-
-      {filteredReportSessions.length === 0 ? (
-        <Card>
-          <div className="py-10 text-center">
-            <p className="font-semibold text-slate-700 dark:text-slate-200">
-              No completed reports found
-            </p>
-
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Complete a practice session to
-              generate a report.
-            </p>
-          </div>
-        </Card>
-      ) : (
-        <div className="grid gap-4 md:grid-cols-2">
-
-          {filteredReportSessions.map(
-            (session) => (
-              <Card
-                key={session.id}
-                className="transition-all duration-200 hover:-translate-y-0.5 hover:ring-1 hover:ring-sky-500/30"
-              >
-
-                {/* TOP */}
-
-                <div className="flex items-start justify-between gap-3">
-
-                  <div className="min-w-0">
-
-                    <h3 className="break-words font-semibold text-slate-800 dark:text-slate-100">
-                      Topic:{" "}
-                      {session.topic ||
-                        "Untitled Practice"}
-                    </h3>
-
-                    {session.createdAt && (
-                      <p className="mt-1 text-xs text-slate-400">
-                        {new Date(
-                          session.createdAt
-                        ).toLocaleDateString()}
-                      </p>
-                    )}
-
-                  </div>
-
-                  <StatusBadge
-                    status={session.status}
-                  />
-
-                </div>
-
-                {/* DETAILS */}
-
-                <div className="mt-4 space-y-2 text-sm text-slate-600 dark:text-slate-300">
-
-                  <p>
-                    <span className="font-medium">
-                      Mode:
-                    </span>{" "}
-                    {formatMode(session.mode)}
-                  </p>
-
-                  <p>
-                    <span className="font-medium">
-                      Questions:
-                    </span>{" "}
-                    {questionCounts[
-                      session.id
-                    ] ?? "..."}
-                  </p>
-
-                </div>
-
-                {/* ACTIONS */}
-
-                <div className="mt-5 flex flex-wrap gap-2">
-
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    className="text-xs"
-                    onClick={() =>
-                      handleViewReport(
-                        session
-                      )
-                    }
-                  >
-                    View Report
-                  </Button>
-
-                  <Button
-                    type="button"
-                    className="text-xs"
-                    disabled={
-                      downloadingId ===
-                      session.id
-                    }
-                    onClick={() =>
-                      handleDownload(
-                        session
-                      )
-                    }
-                  >
-                    {downloadingId ===
-                      session.id
-                      ? "Downloading..."
-                      : "Download PDF"}
-                  </Button>
-                  <Button type="button" variant="danger" className="text-xs" disabled={deletingId !== null} onClick={() => handleDelete(session)}>{deletingId === session.id ? "Deleting…" : "Delete report"}</Button>
-
-                </div>
-
-              </Card>
-            )
-          )}
-
-        </div>
-      )}
-
-    </div>
-  );
 };
 
 

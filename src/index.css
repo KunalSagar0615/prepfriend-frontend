@@ -1016,3 +1016,52 @@ a {
     will-change: auto !important;
   }
 }
+
+/* Five practice modules, separate report workspace */
+.pf-five-grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) {
+  .pf-five-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .pf-five-grid > :last-child { grid-column: 1/-1; }
+}
+@media (min-width: 1024px) {
+  .pf-five-grid { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .pf-five-grid > * { grid-column: span 2; }
+  .pf-five-grid > :nth-child(n+4) { grid-column: span 3; }
+}
+.pf-reports-link, .pf-report-card {
+  border: 1px solid rgba(47,107,79,.17);
+  border-radius: 22px;
+  background: linear-gradient(135deg, #fff, #edf3ed);
+  box-shadow: 0 12px 26px -22px #2f6b4f;
+  padding: 22px;
+  transition: transform .18s, box-shadow .18s, border-color .18s;
+}
+.pf-reports-link:hover, .pf-report-card:hover { transform: translateY(-2px); border-color: #86b49b; box-shadow: 0 16px 32px -22px #2f6b4f; }
+.pf-report-icon { flex-shrink: 0; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(145deg,#d9ebdd,#bad6c3); color: #23543e; }
+.pf-reports-hero { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:24px; border-radius:24px; padding:26px; background: radial-gradient(ellipse at 85% 10%,#487e58, transparent 65%), linear-gradient(120deg,#17271f,#2F6B4F); color:white; box-shadow: 0 20px 38px -27px #1e5038; }
+.pf-report-total { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:5px 12px; background:#ffffff13; border:1px solid #ffffff35; border-radius:17px; padding:18px; color:#e7f3e9; }
+.pf-report-total strong { font-size:30px; font-variant-numeric:tabular-nums; }
+.pf-report-total span { grid-column:1/-1; font-size:12px; }
+.pf-mode-filter { display:flex; align-items:center; gap:7px; padding:9px 12px; border:1px solid #d8ded8; border-radius:12px; color:#42574b; font-size:13px; font-weight:650; transition:background .18s,border-color .18s; }
+.pf-mode-filter span { font-size:11px; font-variant-numeric:tabular-nums; padding:1px 6px; border-radius:8px; background:#2f6b4f13; }
+.pf-mode-filter:hover { background:#e5f0e8; border-color:#87b397; }
+.pf-mode-filter.is-active { background:#2f6b4f; border-color:#2f6b4f; color:white; }
+.pf-mode-filter.is-active span { background:#ffffff26; }
+.pf-delete-icon { display:inline-grid; flex-shrink:0; place-items:center; width:42px; height:42px; border:1px solid #e9bcb9; border-radius:12px; background:#fff4f2; color:#b33737; transition:background .18s,transform .18s; }
+button.pf-delete-icon:hover { background:#fbe2df; transform:scale(1.04); }
+.pf-delete-icon:disabled { opacity:.5; cursor:not-allowed; }
+.pf-report-dialog { border:1px solid #c8d8ca; border-radius:22px; margin:auto; width:min(480px,calc(100% - 28px)); max-height:85dvh; overflow:auto; background:#fff; color:#1f2a24; box-shadow:0 24px 70px #0006; }
+.pf-report-dialog::backdrop { background:#12221ac4; backdrop-filter:blur(4px); }
+.dark .pf-reports-link,.dark .pf-report-card { background:linear-gradient(135deg,#192820,#16211c); border-color:#354d3e; }
+.dark .pf-report-icon { background:#294736; color:#b7dfc7; }
+.dark .pf-delete-icon { background:#432625; border-color:#75403d; color:#ffaca5; }
+.dark button.pf-delete-icon:hover { background:#65312e; }
+.dark .pf-mode-filter { color:#c1d1c7; border-color:#3b4d42; }
+.dark .pf-mode-filter:hover { background:#284332; }
+.dark .pf-mode-filter.is-active { background:#3c7956; color:white; }
+.dark .pf-report-dialog { background:#18251d;color:#edf3ed;border-color:#3b5c46; }
+.pf-report-library :where(button,input,select):focus-visible,.pf-reports-link:focus-visible,.pf-action:focus-visible { outline:3px solid #8abb9d; outline-offset:3px; }
+@media (prefers-reduced-motion: reduce) { .pf-reports-link,.pf-report-card,.pf-delete-icon { transition:none!important; transform:none!important; } }
+
+.pf-nav-report[aria-current="page"],.pf-nav-report[aria-current="page"]:hover { background: #2f6b4f; color: #fff; border-color:#2f6b4f; }
+.pf-nav-report[aria-current="page"]:focus-visible { outline:3px solid #8abb9d; outline-offset:3px; }

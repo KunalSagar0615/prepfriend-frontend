@@ -1,5 +1,5 @@
-import { ArrowLeft, Settings, Users } from "lucide-react";
-import { Link, Outlet } from "react-router-dom";
+import { ArrowLeft, Settings, Users, FileBarChart2 } from "lucide-react";
+import { Link, NavLink, Outlet } from "react-router-dom";
 import { ThemeToggle } from "../components/common/UI";
 import prepFriendLogo from "../assets/prep-friend-logo.png";
 
@@ -67,6 +67,9 @@ const UserNavbar = () => {
 
         {/* Right Actions */}
         <div className="flex shrink-0 items-center gap-2">
+          <NavLink to="/reports" aria-label="Reports" title="Reports & history" className={({isActive}) => `pf-nav-report flex h-9 items-center gap-2 rounded-xl border px-3 text-sm font-semibold transition hover:border-primary hover:text-primary sm:h-10 ${isActive ? "bg-primary text-white border-primary" : "border-slate-200 bg-white/80 text-slate-600 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300"}`}>
+            <FileBarChart2 size={18}/><span className="hidden md:inline">Reports</span>
+          </NavLink>
           <ThemeToggle />
           <Link
             to="/settings"

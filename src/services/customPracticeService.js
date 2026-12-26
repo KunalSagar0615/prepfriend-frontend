@@ -1,3 +1,4 @@
+import { invalidateDashboardActivity } from "../utils/dashboardActivity";
 import axiosClient from "../api/axiosClient";
 
 const BASE_URL = "/custom-practice";
@@ -103,11 +104,9 @@ export const customPracticeService = {
   nextQuestion: async (sessionId) => {
     const id = normalizeSessionId(sessionId);
 
-    return (
-      await axiosClient.post(
-        `${BASE_URL}/${id}/next`
-      )
-    ).data;
+    const { data } = await axiosClient.post(`${BASE_URL}/${id}/next`);
+    if (data?.sessionCompleted) invalidateDashboardActivity();
+    return data;
   },
 
   // PUT /custom-practice/{sessionId}/draft
@@ -147,11 +146,9 @@ export const customPracticeService = {
   endSession: async (sessionId) => {
     const id = normalizeSessionId(sessionId);
 
-    return (
-      await axiosClient.post(
-        `${BASE_URL}/${id}/end`
-      )
-    ).data;
+    const { data } = await axiosClient.post(`${BASE_URL}/${id}/end`);
+    invalidateDashboardActivity();
+    return data;
   },
 
   deleteReport: async (sessionId) => axiosClient.delete(`${BASE_URL}/${normalizeSessionId(sessionId)}/report`, { skipToast: true }),

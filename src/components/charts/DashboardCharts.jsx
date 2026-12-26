@@ -1,6 +1,6 @@
 import { usePracticeHealth } from "../../hooks/usePracticeHealth";
 import {
-  ArrowUpRight,
+  ArrowUpRight, ArrowRight,
   Briefcase,
   CalendarDays,
   CheckCircle2,
@@ -123,7 +123,7 @@ const DashboardActionCard = ({
           </span>
 
           <span className="text-xs text-slate-500 dark:text-slate-400">
-            {statLabel}
+            {Number(stat) === 1 ? "completed session" : statLabel}
           </span>
           {health && health !== "UP" && <span className="ml-auto text-xs text-amber-600 dark:text-amber-300" role="status">Starting…</span>}
         </div>
@@ -207,24 +207,11 @@ export const DashboardHero = ({
       health: health("tongue-twister", false),
       description:
         "Improve your pronunciation, speaking clarity and English fluency.",
-      stat: stats?.modeUsage?.TONGUE_TWISTER ?? stats?.tongueTwisterCompleted ?? "…",
-      statLabel:
-        (stats?.tongueTwisterCompleted ?? 0) === 1
-          ? "completed session"
-          : "completed sessions",
+      stat: stats?.modeUsage?.TONGUE_TWISTER ?? "…",
+      statLabel: "completed sessions",
       icon: Volume2,
       statIcon: CheckCircle2,
       onClick: onTongueTwister,
-    },
-    {
-      title: "Reports",
-      description:
-        "Explore AI feedback, performance insights and your progress.",
-      stat: stats?.reportsGenerated ?? 0,
-      statLabel: "reports generated",
-      icon: FileBarChart2,
-      statIcon: FileBarChart2,
-      onClick: onReports,
     },
   ];
 
@@ -259,8 +246,8 @@ export const DashboardHero = ({
           <div className="pf-aurora-wave pf-aurora-mint" />
         </div>
 
-        <div className="pf-section-heading"><div><h2>Choose your practice</h2><p>Find the right way to improve today.</p></div><span>06 learning tools</span></div>
-        <div className="pf-action-grid grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="pf-section-heading"><div><h2>Choose your practice</h2><p>Find the right way to improve today.</p></div></div>
+        <div className="pf-action-grid pf-five-grid grid gap-4">
           {actions.map((action) => (
             <DashboardActionCard
               key={action.title}
@@ -269,6 +256,11 @@ export const DashboardHero = ({
           ))}
         </div>
       </div>
+      <button type="button" onClick={onReports} className="pf-reports-link group mt-5 flex w-full flex-wrap items-center gap-4 text-left">
+        <span className="pf-report-icon"><FileBarChart2 size={25}/></span>
+        <span className="min-w-0 flex-1"><strong className="block text-lg font-bold">Reports &amp; history</strong><span className="mt-1 block text-sm text-slate-500 dark:text-slate-400">Review feedback, download PDFs and manage saved practice.</span></span>
+        <span className="inline-flex items-center gap-2 font-bold text-primary dark:text-sky-300">Open reports <ArrowRight size={19} className="transition group-hover:translate-x-1"/></span>
+      </button>
     </section>
   );
 };

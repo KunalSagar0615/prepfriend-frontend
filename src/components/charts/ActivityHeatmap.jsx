@@ -3,9 +3,13 @@ import { useMemo, useState } from "react";
 
 export const ActivityHeatmap = ({ activityHeatmap = {} }) => {
   const [monthOffset, setMonthOffset] = useState(0);
+  const [selectedDay, setSelectedDay] = useState(null);
 
   const { monthLabel, weeks, monthStats, activeDays } = useMemo(() => {
-    const today = new Date();
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat("en-CA", {year:"numeric",month:"numeric",day:"numeric",timeZone:"Asia/Kolkata"}).formatToParts(now);
+    const value = key => Number(parts.find(p => p.type === key)?.value);
+    const today = new Date(value("year"), value("month")-1, value("day"));
 
     const viewDate = new Date(
       today.getFullYear(),
@@ -109,10 +113,12 @@ export const ActivityHeatmap = ({ activityHeatmap = {} }) => {
   };
 
   const goPreviousMonth = () => {
+    setSelectedDay(null);
     setMonthOffset((current) => current + 1);
   };
 
   const goNextMonth = () => {
+    setSelectedDay(null);
     setMonthOffset((current) => Math.max(0, current - 1));
   };
 
@@ -210,8 +216,12 @@ export const ActivityHeatmap = ({ activityHeatmap = {} }) => {
 
             {weeks.flat().map((cell, index) =>
               cell ? (
-                <div
+                <button
+                  type="button"
                   key={cell.dateKey}
+                  aria-pressed={selectedDay === cell.dateKey}
+                  onClick={() => setSelectedDay(cell.dateKey)}
+                  aria-label={`${cell.dateKey}: ${cell.count} completed sessions`}
                   title={`${cell.dateKey} • ${cell.count} ${
                     cell.count === 1 ? "session" : "sessions"
                   }`}
@@ -226,6 +236,7 @@ export const ActivityHeatmap = ({ activityHeatmap = {} }) => {
                     hover:ring-sky-400/50
                     sm:h-11 sm:w-11
                     ${getIntensity(cell.count)}
+                    ${selectedDay === cell.dateKey ? "ring-2 ring-primary ring-offset-2 dark:ring-offset-slate-900" : ""}
                   `}
                 >
                   <span
@@ -241,7 +252,7 @@ export const ActivityHeatmap = ({ activityHeatmap = {} }) => {
                   {cell.count > 0 && (
                     <span className="absolute bottom-1 h-1 w-1 rounded-full bg-current opacity-70" />
                   )}
-                </div>
+                </button>
               ) : (
                 <div
                   key={`empty-${index}`}
@@ -254,6 +265,9 @@ export const ActivityHeatmap = ({ activityHeatmap = {} }) => {
         </div>
       </div>
 
+      <div role="status" className="mx-4 mb-4 rounded-xl bg-slate-50 px-4 py-3 text-sm dark:bg-slate-800 sm:mx-5">
+        {selectedDay ? <><strong>{new Date(selectedDay + "T12:00:00").toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"})}</strong> · {Number(activityHeatmap[selectedDay] || 0)} completed {Number(activityHeatmap[selectedDay] || 0) === 1 ? "session" : "sessions"}</> : "Select a date to see its session count."}
+      </div>
       {/* Legend */}
       <div className="flex flex-col gap-3 border-t border-slate-100 px-4 py-3 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between sm:px-5">
 

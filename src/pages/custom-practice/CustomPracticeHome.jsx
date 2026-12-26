@@ -1,10 +1,8 @@
-import { useAuth } from "../../context/AuthContext";
 import {
   Clock3,
   FileText,
   PauseCircle,
   PlayCircle,
-  Sparkles,
   TimerReset,
 } from "lucide-react";
 
@@ -76,23 +74,6 @@ export const CustomPracticeHome = () => {
   const [pausedSessions, setPausedSessions] =
     useState([]);
 
-  const { userId } = useAuth();
-  const [history, setHistory] = useState([]);
-  const [deletingId, setDeletingId] = useState(null);
-  const handleDeleteReport = async (item) => {
-    const id = item.sessionId;
-    if (!id || deletingId !== null || !window.confirm("Permanently delete this report? Past practice activity will be preserved.")) return;
-    setDeletingId(id);
-    try {
-      await customPracticeService.deleteReport(id);
-      setHistory((prev) => prev.filter((entry) => String(entry.sessionId) !== String(id)));
-      localStorage.removeItem(`PrepFriend_dashboard_analytics_${userId}`);
-      toast.success("Report deleted.");
-    } catch (error) { toast.error(getErrorMessage(error)); }
-    finally { setDeletingId(null); }
-  };
-
-
   const [loading, setLoading] = useState(true);
 
   const [resumingId, setResumingId] =
@@ -105,23 +86,8 @@ export const CustomPracticeHome = () => {
       setLoading(true);
 
       try {
-        const [paused, historyData] =
-          await Promise.all([
-            customPracticeService.getPausedSessions(),
-            customPracticeService.getSessionHistory(),
-          ]);
-
-        if (isMounted) {
-          setPausedSessions(
-            Array.isArray(paused) ? paused : []
-          );
-
-          setHistory(
-            Array.isArray(historyData)
-              ? historyData
-              : []
-          );
-        }
+        const paused = await customPracticeService.getPausedSessions();
+        if (isMounted) setPausedSessions(Array.isArray(paused) ? paused : []);
       } catch (error) {
         if (isMounted) {
           toast.error(getErrorMessage(error));
@@ -184,30 +150,6 @@ export const CustomPracticeHome = () => {
     } finally {
       setResumingId(null);
     }
-  };
-
-  const handleViewReport = (session) => {
-    const sessionId =
-      session?.sessionId ?? null;
-
-    if (!isValidSessionId(sessionId)) {
-      console.error(
-        "Invalid history session:",
-        session
-      );
-
-      toast.error(
-        "Invalid practice session ID."
-      );
-
-      return;
-    }
-
-    navigate(
-      `/custom-practice/report/${String(
-        sessionId
-      )}`
-    );
   };
 
   const renderEmptyState = (
@@ -347,68 +289,10 @@ export const CustomPracticeHome = () => {
             )}
           </Card>
 
-          {/* RECENT PRACTICE */}
-
           <Card className="space-y-3">
-            <div className="flex items-center gap-2">
-              <FileText className="h-5 w-5 text-emerald-500" />
-
-              <h3 className="text-lg font-semibold">
-                Recent Practice
-              </h3>
-            </div>
-
-            {history.length === 0 ? (
-              renderEmptyState(
-                "No completed sessions yet",
-                "Finished practice sessions will appear here with quick report access."
-              )
-            ) : (
-              history.map((session) => (
-                <div
-                  key={session.sessionId}
-                  className="rounded-2xl border border-slate-200 bg-white/70 p-4 dark:border-slate-700 dark:bg-slate-900/70"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <p className="font-semibold text-slate-800 dark:text-slate-100">
-                        {session.sessionName}
-                      </p>
-
-                      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                        {session.answeredQuestions}/
-                        {session.totalQuestions}{" "}
-                        answered • {session.status}
-                      </p>
-                    </div>
-
-                    <Button
-                      variant="secondary"
-                      onClick={() =>
-                        handleViewReport(session)
-                      }
-                    >
-                      <span className="flex items-center gap-2">
-                        <Sparkles size={16} />
-                        View Report
-                      </span>
-                    </Button>
-                    <Button type="button" variant="danger" size="sm" disabled={deletingId !== null} onClick={() => handleDeleteReport(session)}>{deletingId === session.sessionId ? "Deleting…" : "Delete report"}</Button>
-                  </div>
-
-                  <div className="mt-3 flex flex-wrap gap-3 text-sm text-slate-500 dark:text-slate-400">
-                    <span className="flex items-center gap-1">
-                      <Clock3 size={14} />
-
-                      Started{" "}
-                      {formatDate(
-                        session.startedAt
-                      )}
-                    </span>
-                  </div>
-                </div>
-              ))
-            )}
+            <div className="flex items-center gap-2"><FileText className="h-5 w-5 text-primary"/><h3 className="text-lg font-semibold">Practice reports</h3></div>
+            <p className="text-sm text-slate-500 dark:text-slate-400">Completed practice reports are available in your separate report library.</p>
+            <Button variant="secondary" onClick={() => navigate("/reports?mode=CUSTOM_PRACTICE")}>Open reports</Button>
           </Card>
         </div>
       )}

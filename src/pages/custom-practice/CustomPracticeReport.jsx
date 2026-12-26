@@ -135,9 +135,9 @@ export const CustomPracticeReport = () => {
 
         <Button
           variant="secondary"
-          onClick={() => navigate("/custom-practice")}
+          onClick={() => navigate("/reports?mode=CUSTOM_PRACTICE")}
         >
-          Back to Custom Practice
+          Back to Reports
         </Button>
       </Card>
     );
@@ -152,9 +152,9 @@ export const CustomPracticeReport = () => {
 
         <Button
           variant="secondary"
-          onClick={() => navigate("/custom-practice")}
+          onClick={() => navigate("/reports?mode=CUSTOM_PRACTICE")}
         >
-          Back to Custom Practice
+          Back to Reports
         </Button>
       </Card>
     );
@@ -443,10 +443,10 @@ export const CustomPracticeReport = () => {
           <Button
             variant="secondary"
             onClick={() =>
-              navigate("/custom-practice")
+              navigate("/reports?mode=CUSTOM_PRACTICE")
             }
           >
-            Back to Custom Practice
+            Back to Reports
           </Button>
 
           <Button
